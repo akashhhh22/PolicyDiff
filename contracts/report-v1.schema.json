@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:policydiff:report:1.0.0",
+  "title": "PolicyDiff report 1.0.0",
+  "description": "Access observations and comparisons for the six synthetic IPC edges on two QNX 8.0 boots. The producer verifies actual boot, policy, fixture, identity, and health evidence before classifying observations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "data_kind", "generated_at", "fixture_sha256", "expectations_sha256", "baseline", "candidate", "edges", "summary"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "data_kind": { "enum": ["synthetic_demo", "guest_run"] },
+    "generated_at": { "type": "string", "format": "date-time", "description": "Report generation time in RFC 3339 format. Enable date-time format checking when validating." },
+    "fixture_sha256": { "$ref": "#/$defs/sha256" },
+    "expectations_sha256": { "$ref": "#/$defs/sha256" },
+    "baseline": { "$ref": "#/$defs/run" },
+    "candidate": { "$ref": "#/$defs/run" },
+    "edges": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/edge" },
+      "allOf": [
+        { "contains": { "properties": { "edge_id": { "const": "operator.status" } } } },
+        { "contains": { "properties": { "edge_id": { "const": "operator.control" } } } },
+        { "contains": { "properties": { "edge_id": { "const": "auditor.status" } } } },
+        { "contains": { "properties": { "edge_id": { "const": "auditor.control" } } } },
+        { "contains": { "properties": { "edge_id": { "const": "guest.status" } } } },
+        { "contains": { "properties": { "edge_id": { "const": "guest.control" } } } }
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "has_incomplete_evidence"],
+      "properties": {
+        "outcome": {
+          "description": "A confirmed candidate regression takes precedence over incomplete evidence. Pass requires complete evidence and all candidate expectations met.",
+          "enum": ["pass", "regression", "incomplete"]
+        },
+        "has_incomplete_evidence": {
+          "description": "True when at least one edge has an unknown baseline change. Also applies when a regression is confirmed.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "baseline": { "properties": { "preflight_issue": { "type": "object" } } } } },
+      "then": { "properties": { "edges": { "items": { "properties": { "baseline": { "$ref": "#/$defs/preflightObservation" } } } } } }
+    },
+    {
+      "if": { "properties": { "candidate": { "properties": { "preflight_issue": { "type": "object" } } } } },
+      "then": { "properties": { "edges": { "items": { "properties": { "candidate": { "$ref": "#/$defs/preflightObservation" } } } } } }
+    },
+    {
+      "if": { "properties": { "edges": { "contains": { "$ref": "#/$defs/incompleteEdge" } } } },
+      "then": { "properties": { "summary": { "properties": { "has_incomplete_evidence": { "const": true } } } } },
+      "else": { "properties": { "summary": { "properties": { "has_incomplete_evidence": { "const": false } } } } }
+    },
+    {
+      "if": { "properties": { "edges": { "contains": { "$ref": "#/$defs/regressionEdge" } } } },
+      "then": { "properties": { "summary": { "properties": { "outcome": { "const": "regression" } } } } },
+      "else": {
+        "if": { "properties": { "edges": { "contains": { "$ref": "#/$defs/incompleteEdge" } } } },
+        "then": { "properties": { "summary": { "properties": { "outcome": { "const": "incomplete" } } } } },
+        "else": { "properties": { "summary": { "properties": { "outcome": { "const": "pass" } } } } }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64 },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image_label", "boot_id", "qnx_version", "policy_id", "preflight_issue"],
+      "properties": {
+        "image_label": { "type": "string", "minLength": 1 },
+        "boot_id": { "type": ["string", "null"], "minLength": 1, "description": "Observed per-boot marker. Null if unavailable." },
+        "qnx_version": { "type": ["string", "null"], "minLength": 1, "description": "Observed QNX major.minor release. Null if unavailable." },
+        "policy_id": { "type": ["integer", "null"], "minimum": 0, "maximum": 4294967295, "description": "Observed active policy ID as an unsigned 32-bit integer. Zero indicates no active policy. Null if unavailable." },
+        "preflight_issue": {
+          "description": "Boot-wide evidence failure. Null when preflight succeeded.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["reason", "error"],
+          "properties": {
+            "reason": { "enum": ["boot_mismatch", "unsupported_guest", "policy_unverified", "fixture_mismatch", "transport_error", "timeout"] },
+            "error": { "$ref": "#/$defs/error" }
+          }
+        }
+      },
+      "if": { "properties": { "preflight_issue": { "type": "null" } } },
+      "then": {
+        "properties": {
+          "boot_id": { "type": "string" },
+          "qnx_version": { "const": "8.0" },
+          "policy_id": { "type": "integer", "minimum": 2147483648 }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "detail"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "description": "Native errno symbol or fixture or runner diagnostic code." },
+        "detail": { "type": "string", "minLength": 1 }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "phase", "error", "reason", "service_instance_id"],
+      "properties": {
+        "verdict": { "enum": ["allowed", "denied", "inconclusive"] },
+        "phase": { "enum": ["preflight", "identity", "health_before", "connect", "message", "reply", "health_after", "runner"] },
+        "error": { "oneOf": [{ "$ref": "#/$defs/error" }, { "type": "null" }] },
+        "reason": {
+          "description": "Machine-readable cause for an inconclusive observation. Null for a conclusive verdict.",
+          "enum": [null, "service_unavailable", "timeout", "identity_mismatch", "invalid_reply", "boot_mismatch", "unsupported_guest", "policy_unverified", "fixture_mismatch", "transport_error", "missing_observation", "unexpected_error"]
+        },
+        "service_instance_id": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "Token for the verified service instance associated with the observation. Null if unavailable or unverified. Tokens are scoped to the boot."
+        }
+      },
+      "oneOf": [
+        {
+          "description": "Verified reply from the intended service instance.",
+          "properties": {
+            "verdict": { "const": "allowed" },
+            "phase": { "const": "reply" },
+            "error": { "type": "null" },
+            "reason": { "type": "null" },
+            "service_instance_id": { "type": "string" }
+          }
+        },
+        {
+          "description": "Verified identities, EPERM at public-channel attach, and successful health exchanges before and after against the same instance.",
+          "properties": {
+            "verdict": { "const": "denied" },
+            "phase": { "const": "connect" },
+            "error": { "type": "object", "properties": { "code": { "const": "EPERM" } } },
+            "reason": { "type": "null" },
+            "service_instance_id": { "type": "string" }
+          }
+        },
+        {
+          "properties": {
+            "verdict": { "const": "inconclusive" },
+            "error": { "type": "object" },
+            "reason": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "preflightObservation": {
+      "properties": {
+        "verdict": { "const": "inconclusive" },
+        "phase": { "const": "preflight" },
+        "service_instance_id": { "type": "null" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edge_id", "expected_access", "baseline", "candidate", "comparison"],
+      "properties": {
+        "edge_id": { "type": "string", "description": "Stable client-role.service ID. The edges array requires exactly one of each fixture edge." },
+        "expected_access": { "enum": ["allowed", "denied"] },
+        "baseline": { "$ref": "#/$defs/observation" },
+        "candidate": { "$ref": "#/$defs/observation" },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expectation_result", "baseline_change"],
+          "properties": {
+            "expectation_result": {
+              "description": "Candidate verdict against the reviewed expectation. An inconclusive candidate produces incomplete.",
+              "enum": ["match", "unintended_grant", "lost_required_connection", "incomplete"]
+            },
+            "baseline_change": {
+              "description": "Change from the baseline verdict. An inconclusive verdict on either boot produces unknown.",
+              "enum": ["unchanged", "changed", "unknown"]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "candidate": { "properties": { "verdict": { "const": "inconclusive" } } } } },
+          "then": { "properties": { "comparison": { "properties": { "expectation_result": { "const": "incomplete" } } } } },
+          "else": {
+            "if": {
+              "properties": {
+                "expected_access": { "const": "denied" },
+                "candidate": { "properties": { "verdict": { "const": "allowed" } } }
+              }
+            },
+            "then": { "properties": { "comparison": { "properties": { "expectation_result": { "const": "unintended_grant" } } } } },
+            "else": {
+              "if": {
+                "properties": {
+                  "expected_access": { "const": "allowed" },
+                  "candidate": { "properties": { "verdict": { "const": "denied" } } }
+                }
+              },
+              "then": { "properties": { "comparison": { "properties": { "expectation_result": { "const": "lost_required_connection" } } } } },
+              "else": { "properties": { "comparison": { "properties": { "expectation_result": { "const": "match" } } } } }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              { "properties": { "baseline": { "properties": { "verdict": { "const": "inconclusive" } } } } },
+              { "properties": { "candidate": { "properties": { "verdict": { "const": "inconclusive" } } } } }
+            ]
+          },
+          "then": { "properties": { "comparison": { "properties": { "baseline_change": { "const": "unknown" } } } } },
+          "else": {
+            "if": {
+              "anyOf": [
+                { "properties": { "baseline": { "properties": { "verdict": { "const": "allowed" } } }, "candidate": { "properties": { "verdict": { "const": "allowed" } } } } },
+                { "properties": { "baseline": { "properties": { "verdict": { "const": "denied" } } }, "candidate": { "properties": { "verdict": { "const": "denied" } } } } }
+              ]
+            },
+            "then": { "properties": { "comparison": { "properties": { "baseline_change": { "const": "unchanged" } } } } },
+            "else": { "properties": { "comparison": { "properties": { "baseline_change": { "const": "changed" } } } } }
+          }
+        }
+      ]
+    },
+    "incompleteEdge": {
+      "properties": { "comparison": { "properties": { "baseline_change": { "const": "unknown" } } } }
+    },
+    "regressionEdge": {
+      "properties": { "comparison": { "properties": { "expectation_result": { "enum": ["unintended_grant", "lost_required_connection"] } } } }
+    }
+  }
+}
