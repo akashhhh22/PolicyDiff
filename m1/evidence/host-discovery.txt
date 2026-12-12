@@ -1,0 +1,44 @@
+﻿PS> Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,OSArchitecture
+
+
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+BuildNumber    : 26300
+OSArchitecture : 64-bit
+
+
+
+
+PS> Get-Command qcc,secpolcompile,ssh,qemu-system-x86_64,VBoxManage,vmrun -ErrorAction SilentlyContinue
+
+Name    Source                             
+----    ------                             
+ssh.exe C:\WINDOWS\System32\OpenSSH\ssh.exe
+
+
+
+PS> Test-Path Env:QNX_HOST; Test-Path Env:QNX_TARGET
+False
+False
+PS> Get-ChildItem C:/,D:/,C:/Users/HP,C:/Program Files,C:/Program Files (x86) -Directory | Where-Object Name -Match qnx|sdp
+PS> Get-VM | Select-Object Name,State,Generation
+Get-VM : You do not have the required permission to complete this task. Contact the administrator of the authorization 
+policy for the computer 'DESKTOP-99P1P8K'.
+At line:14 char:11
++     try { Get-VM -ErrorAction Stop | Select-Object Name,State,Generat ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Get-VM], VirtualizationException
+    + FullyQualifiedErrorId : Unspecified,Microsoft.HyperV.PowerShell.Commands.GetVM
+ 
+
+PS> wsl -d Ubuntu-22.04 -- sh -c (see command below)
+sh> uname -m; command -v qcc; command -v secpolcompile; gcc --version; ls -a /opt
+x86_64
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+.
+..
+Workspace contains no configured guest endpoint or VM image. Guest commands have no output for this attempt.

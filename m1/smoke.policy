@@ -1,0 +1,12 @@
+# Merge with the selected guest's reviewed enforcing base policy.
+type pd_status_t;
+type pd_operator_t;
+type pd_guest_t;
+
+allow pd_status_t self:ability {
+    nonroot
+    public_channel
+};
+
+allow pd_status_t pd_status_t:channel connect;
+allow pd_operator_t pd_status_t:channel connect;

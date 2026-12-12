@@ -1,0 +1,45 @@
+# Source from the guest inspection shell after setting PD_BIN and PD_EVIDENCE.
+# Set PD_PID, PD_CHID, PD_TYPE and PD_INSTANCE from verified service evidence.
+
+pd_inspect() {
+    pidin -p "$1" -f a_n
+    pidin -p "$1" users
+    pidin -p "$1" abilities
+}
+
+pd_serve() {
+    on -T pd_status_t -u 2000:2000 "$PD_BIN" "$1" >"$PD_EVIDENCE/$1.log" 2>&1 &
+    printf '%s\n' "$!" >"$PD_EVIDENCE/$1.launcher"
+}
+
+pd_gate() {
+    mkfifo "$PD_EVIDENCE/$1.gate" || return 1
+    cat "$PD_EVIDENCE/$1.gate" | on -T "$2" -u 2000:2000 "$PD_BIN" probe \
+        "$PD_PID" "$PD_CHID" "$PD_TYPE" "$PD_INSTANCE" ${3:+"$3"} >"$PD_EVIDENCE/$1.log" 2>&1 &
+    printf '%s\n' "$!" >"$PD_EVIDENCE/$1.launcher"
+}
+
+# Argument 2 is the actual PID independently inspected while the client is gated.
+pd_release() {
+    if ! grep -q "^event=gated pid=$2 " "$PD_EVIDENCE/$1.log" || ! kill -0 "$2"; then
+        return 1
+    fi
+    launcher=$(cat "$PD_EVIDENCE/$1.launcher") || return 1
+    printf 'event=release label=%s pid=%s\n' "$1" "$2" >>"$PD_EVIDENCE/sequence.log"
+    (
+        sleep 10 &
+        sleeper=$!
+        trap 'kill "$sleeper" 2>/dev/null; exit 0' TERM
+        wait "$sleeper" || exit 0
+        printf 'event=watchdog label=%s pid=%s seconds=10\n' "$1" "$2" >>"$PD_EVIDENCE/sequence.log"
+        kill -TERM "$2"
+    ) &
+    watchdog=$!
+    printf '\n' >"$PD_EVIDENCE/$1.gate"
+    wait "$launcher"
+    probe_status=$?
+    kill -TERM "$watchdog" 2>/dev/null || :
+    wait "$watchdog" 2>/dev/null || :
+    printf 'event=exit label=%s pid=%s status=%s\n' "$1" "$2" "$probe_status" >>"$PD_EVIDENCE/sequence.log"
+    printf 'probe=%s exit=%s\n' "$1" "$probe_status"
+}
