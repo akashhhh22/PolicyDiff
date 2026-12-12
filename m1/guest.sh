@@ -36,8 +36,8 @@ pd_release() {
     ) &
     watchdog=$!
     printf '\n' >"$PD_EVIDENCE/$1.gate"
-    wait "$launcher"
-    probe_status=$?
+    probe_status=0
+    wait "$launcher" || probe_status=$?
     kill -TERM "$watchdog" 2>/dev/null || :
     wait "$watchdog" 2>/dev/null || :
     printf 'event=exit label=%s pid=%s status=%s\n' "$1" "$2" "$probe_status" >>"$PD_EVIDENCE/sequence.log"

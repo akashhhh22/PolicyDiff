@@ -1,0 +1,62 @@
+Host-only WSL checks using temporary QNX API stubs. These are not native guest observations.
+
++ gcc -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Wconversion -Werror -I/tmp/tmp.m45vyCVLvK m1/status.c /tmp/tmp.m45vyCVLvK/native-stubs.c -o /tmp/tmp.m45vyCVLvK/pd-status
++ sh -n m1/guest.sh
++ set +x
+event=gated pid=387 uid=1000 euid=1000 gid=1000 egid=1000 target_pid=42 chid=3 type=7 instance=0123456789abcdef0123456789abcdef attach_only=0
+call=ConnectAttach return=9 errno=null
+call=ConnectServerInfo return=9 errno=null
+event=endpoint coid=9 pid=42 chid=3 type=7 flags=0 verified=1
+event=message_begin version=1 service=status instance=0123456789abcdef0123456789abcdef nonce=5d5d8a17099200fe2707e574989aaa48 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=356
+event=reply bytes_hex=310073746174757300303132333435363738396162636465663031323334353637383961626364656600356435643861313730393932303066653237303765353734393839616161343800 verified=1 nonce=5d5d8a17099200fe2707e574989aaa48 instance=0123456789abcdef0123456789abcdef
+call=ConnectDetach return=0 errno=null
+expected stub exit 0 observed
+
+event=gated pid=389 uid=1000 euid=1000 gid=1000 egid=1000 target_pid=42 chid=3 type=7 instance=0123456789abcdef0123456789abcdef attach_only=0
+call=ConnectAttach return=-1 errno=1 errno_name=EPERM detail="Operation not permitted"
+expected stub exit 10 observed
+
+event=gated pid=391 uid=1000 euid=1000 gid=1000 egid=1000 target_pid=42 chid=3 type=7 instance=0123456789abcdef0123456789abcdef attach_only=0
+call=ConnectAttach return=9 errno=null
+call=ConnectServerInfo return=9 errno=null
+event=endpoint coid=9 pid=42 chid=3 type=7 flags=0 verified=1
+event=message_begin version=1 service=status instance=0123456789abcdef0123456789abcdef nonce=1274e2464f844d60a6150cc29f442193 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=-1 errno=110 errno_name=ETIMEDOUT detail="Connection timed out"
+event=message_end elapsed_ns=286
+call=ConnectDetach return=0 errno=null
+expected stub exit 11 observed
+
+event=gated pid=393 uid=1000 euid=1000 gid=1000 egid=1000 target_pid=42 chid=3 type=7 instance=0123456789abcdef0123456789abcdef attach_only=0
+call=ConnectAttach return=9 errno=null
+call=ConnectServerInfo return=10 errno=null
+event=endpoint coid=9 pid=42 chid=3 type=7 flags=0 verified=0
+call=ConnectDetach return=0 errno=null
+expected stub exit 12 observed
+
+event=gated pid=395 uid=1000 euid=1000 gid=1000 egid=1000 target_pid=42 chid=3 type=7 instance=0123456789abcdef0123456789abcdef attach_only=0
+call=ConnectAttach return=9 errno=null
+call=ConnectServerInfo return=9 errno=null
+event=endpoint coid=9 pid=42 chid=3 type=7 flags=0 verified=1
+event=message_begin version=1 service=status instance=0123456789abcdef0123456789abcdef nonce=3f2d9c7c598de90591c93c17e10e7943 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=454
+event=reply bytes_hex=310073746174757300303132333435363738396162636465663031323334353637383961626364656600ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff verified=0 nonce=3f2d9c7c598de90591c93c17e10e7943 instance=0123456789abcdef0123456789abcdef
+call=ConnectDetach return=0 errno=null
+expected stub exit 12 observed
+
+
+Host-only shell test of the FIFO gate and launcher exit capture.
+probe=quick exit=10
+event=release label=quick pid=398
+event=exit label=quick pid=398 status=10
+
+Host-only shell watchdog test with a deliberately blocked stand-in client.
+probe=slow exit=124
+event=watchdog label=slow pid=387 seconds=10
+event=exit label=slow pid=387 status=124
+mock watchdog TERM received
