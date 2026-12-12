@@ -2,6 +2,8 @@
 
 Use one isolated QNX 8.0 guest and the [M1 acceptance table](../docs/backend-spec.md#m1-acceptance) as the decision rule. The commands below target x86-64 and use UID/GID `2000:2000` for all fixture processes. Record the actual SDK package build, image build and hash, architecture, VM configuration, and any target-specific command substitutions in the evidence bundle.
 
+For this Windows host, use the [SDK activation and guest setup guide](windows-setup.md).
+
 ## Build and boot
 
 In the installed SDP environment, run the following from the repository root. Set `BASE_POLICY` to the selected guest's reviewed base policy. Keep the compiler output, policy inputs, binary hashes and full image build, boot and deploy commands.

@@ -1,0 +1,163 @@
+﻿PolicyDiff M1 | Windows setup preflight | 2026-12-12
+PS> Get-CimInstance Win32_OperatingSystem; Get-CimInstance Win32_Processor; Get-CimInstance Win32_ComputerSystem
+
+
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+BuildNumber    : 26300
+OSArchitecture : 64-bit
+
+
+
+
+
+
+Name                          : AMD Ryzen 5 5600U with Radeon Graphics         
+AddressWidth                  : 64
+VirtualizationFirmwareEnabled : True
+
+
+
+
+
+
+HypervisorPresent   : True
+TotalPhysicalMemory : 16442781696
+
+
+
+
+PS> Get-PSDrive -Name C,D
+
+Name FreeGiB
+---- -------
+C        5.6
+D       67.7
+
+
+
+PS> Get-CimInstance Win32_OptionalFeature (virtualization features); Get-CimInstance Win32_DeviceGuard
+
+Name                   InstallState
+----                   ------------
+VirtualMachinePlatform            1
+HypervisorPlatform                2
+Microsoft-Hyper-V-All             1
+
+
+
+
+
+VirtualizationBasedSecurityStatus : 2
+
+
+
+
+PS> Current shell is elevated
+False
+PS> Get-Command qcc,secpolcompile,mkqnximage,qnxsoftwarecenter,VBoxManage,vmrun,ssh -ErrorAction SilentlyContinue
+
+Name    Source                             
+----    ------                             
+ssh.exe C:\WINDOWS\System32\OpenSSH\ssh.exe
+
+
+
+PS> Registered QNX, VMware, VirtualBox or QEMU installations
+
+DisplayName              DisplayVersion InstallLocation
+-----------              -------------- ---------------
+Oracle VirtualBox 7.2.12 7.2.12                        
+
+
+
+PS> Get-VM
+You do not have the required permission to complete this task. Contact the administrator of the authorization policy for the computer 'DESKTOP-99P1P8K'.
+PS> curl.exe -sSIL --max-time 30 https://www.qnx.com/download/download/79443/qnx-setup-2.0.4-202501021438-win.exe
+HTTP/1.1 302 Found
+Content-Type: text/html
+Location: https://support7.qnx.com/download/download/79443/qnx-setup-2.0.4-202501021438-win.exe
+HTTP/1.1 302 Found
+Content-Type: text/html; charset=UTF-8
+location: https://www.qnx.com/account/authenticate.html?id=79443&redirect=https://support7.qnx.com%2Fdownload%2Fdownload%2F79443%2Fqnx-setup-2.0.4-202501021438-win.exe
+HTTP/1.1 302 Found
+Content-Type: text/html
+Location: http://www.qnx.com/account/login.html?returnaddress=%2Faccount%2Fauthenticate.html%3Fid%3D79443%26redirect%3Dhttps%3A%2F%2Fsupport7.qnx.com%252Fdownload%252Fdownload%252F79443%252Fqnx-setup-2.0.4-202501021438-win.exe
+HTTP/1.1 301 Moved Permanently
+Content-Type: text/html
+Location: https://www.qnx.com/account/login.html?returnaddress=%2Faccount%2Fauthenticate.html%3Fid%3D79443%26redirect%3Dhttps%3A%2F%2Fsupport7.qnx.com%252Fdownload%252Fdownload%252F79443%252Fqnx-setup-2.0.4-202501021438-win.exe
+HTTP/1.1 200 OK
+Content-Type: text/html
+PS> Compare staged VirtualBox installer SHA-256 to Oracle SHA256SUMS and check Authenticode
+afd0ff1656cbe04ed88ce619594ae021419d97cce89fa9bdc443e9a963f1713f *VirtualBox-7.2.22-175245-Win.exe
+
+
+Installer : D:/QNX-M1-setup/downloads/VirtualBox-7.2.22-175245-Win.exe
+Bytes     : 178101352
+SHA256    : AFD0FF1656CBE04ED88CE619594AE021419D97CCE89FA9BDC443E9A963F1713F
+Signature : Valid
+Signer    : CN="Oracle America, Inc.", O="Oracle America, Inc.", L=Redwood City, S=California, C=US
+
+
+
+
+Native QNX guest evidence: admission preflight blocked before boot.
+
+VirtualBox follow-up, including a temporary isolated VM with no OS or disk
+PS> & D:/VirtualBox/VBoxManage.exe --version
+7.2.12r174389
+PS> & D:/VirtualBox/VBoxManage.exe list runningvms
+PS> & D:/VirtualBox/VBoxManage.exe list hostonlyifs
+
+Name:            VirtualBox Host-Only Ethernet Adapter
+IPAddress:       169.254.198.206
+NetworkMask:     255.255.0.0
+Status:          Up
+VBoxNetworkName: HostInterfaceNetworking-VirtualBox Host-Only Ethernet Adapter
+PS> & D:/VirtualBox/VBoxManage.exe list dhcpservers
+NetworkName:    HostInterfaceNetworking-VirtualBox Host-Only Ethernet Adapter
+Dhcpd IP:       192.168.56.100
+LowerIPAddress: 192.168.56.101
+UpperIPAddress: 192.168.56.254
+NetworkMask:    255.255.255.0
+Enabled:        Yes
+PS> & VBoxManage createvm --name pd-m1-engine-check-237fa2b1 --basefolder D:\QNX-M1-setup --register
+Virtual machine 'pd-m1-engine-check-237fa2b1' is created and registered.
+UUID: 3dbb31e0-226e-4b30-8586-890830a6b33f
+Settings file: 'D:\QNX-M1-setup\pd-m1-engine-check-237fa2b1\pd-m1-engine-check-237fa2b1.vbox'
+PS> & VBoxManage modifyvm pd-m1-engine-check-237fa2b1 --memory 256 --nic1 none --boot1 none
+PS> & VBoxManage startvm pd-m1-engine-check-237fa2b1 --type headless
+Waiting for VM "pd-m1-engine-check-237fa2b1" to power on...
+VM "pd-m1-engine-check-237fa2b1" has been successfully started.
+startvm exit=0
+VMState="running"
+00:00:03.085639 HM: HMR3Init: Attempting fall back to NEM: AMD-V is not available
+00:00:03.580789 NEM: WHvCapabilityCodeHypervisorPresent is TRUE, so this might work...
+00:00:03.580905 NEM:                          HypercallExit: 1
+00:00:03.584091 NEM:                      HypervisorPresent: 1
+00:00:03.584170 NEM:                    AccessHypercallRegs: 1
+00:00:03.584270 NEM:                    FastHypercallOutput: 1
+00:00:03.584335 NEM:                      TbFlushHypercalls: 1
+00:00:03.591945 NEM: NEMR3Init: Snail execution mode is active!
+00:00:03.591946 NEM:       making use of Hyper-V.  That is a moving target, so google how and carefully
+00:00:03.726544 NEM: Default XSAVE area returned by Hyper-V
+PS> & VBoxManage controlvm pd-m1-engine-check-237fa2b1 poweroff
+VBoxManage.exe : 0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+At line:37 char:21
++                     & $pdVBox controlvm $pdName poweroff
++                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (0%...10%...20%....0%...90%...100%:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+PS> & VBoxManage unregistervm pd-m1-engine-check-237fa2b1 --delete
+VBoxManage.exe : 0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+At line:44 char:17
++                 & $pdVBox unregistervm $pdName --delete
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (0%...10%...20%....0%...90%...100%:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+
+
+Verified the temporary VM registration is absent. VirtualBox retained VBoxHardening.log in its dedicated probe directory.
