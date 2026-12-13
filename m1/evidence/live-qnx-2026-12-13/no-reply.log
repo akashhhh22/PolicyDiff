@@ -1,0 +1,4 @@
+call=ChannelCreate return=1 errno=null
+event=ready pid=1814553 chid=1 flags=0 service=status instance=3fc586239c72d5069714b2553289a798 no_reply=1
+event=received call=MsgReceive return=4611686022722355201 pid=1814553 chid=1 client_pid=1904667 service=status instance=3fc586239c72d5069714b2553289a798 nonce=bd938c477b76bdd5585bf9a0fb031e16
+event=withholding_reply nonce=bd938c477b76bdd5585bf9a0fb031e16

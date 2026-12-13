@@ -1,0 +1,2 @@
+event=gated pid=1339419 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=929817 chid=1 type=32 instance=86691668580274ad3b6733b6e1387ef4 attach_only=1
+call=ConnectAttach return=-1 errno=1 errno_name=EPERM detail="Operation not permitted"

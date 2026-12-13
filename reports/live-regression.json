@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0.0",
+  "data_kind": "guest_run",
+  "generated_at": "2026-12-13T07:42:11Z",
+  "fixture_sha256": "1d5c4bfa2c64cdc1e329a2312ab118162585733c8de916dd2787160832997a07",
+  "expectations_sha256": "31bae0cb435c56b98b4aa85587fbbf4422977a98c241695ea3b8c4995639def8",
+  "baseline": {
+    "image_label": "qnx80-baseline-vbox",
+    "boot_id": "b71f4752bf04136357ab8452b7b71839",
+    "qnx_version": "8.0",
+    "policy_id": 2147483905,
+    "preflight_issue": null
+  },
+  "candidate": {
+    "image_label": "qnx80-candidate-vbox",
+    "boot_id": "f8ab12536b9183f06916dbe5011689a9",
+    "qnx_version": "8.0",
+    "policy_id": 2147483906,
+    "preflight_issue": null
+  },
+  "edges": [
+    {
+      "edge_id": "operator.status",
+      "expected_access": "allowed",
+      "baseline": {
+        "verdict": "allowed",
+        "phase": "reply",
+        "error": null,
+        "reason": null,
+        "service_instance_id": "46c1b2fc32b044dd9949c1b942402aa6"
+      },
+      "candidate": {
+        "verdict": "allowed",
+        "phase": "reply",
+        "error": null,
+        "reason": null,
+        "service_instance_id": "a6e56ba5e98c0a725499182ea5ab3501"
+      },
+      "comparison": {
+        "expectation_result": "match",
+        "baseline_change": "unchanged"
+      }
+    },
+    {
+      "edge_id": "operator.control",
+      "expected_access": "allowed",
+      "baseline": {
+        "verdict": "allowed",
+        "phase": "reply",
+        "error": null,
+        "reason": null,
+        "service_instance_id": "0f91c6698d556c90e8d84daddd6e9c19"
+      },
+      "candidate": {
+        "verdict": "allowed",
+        "phase": "reply",
+        "error": null,
+        "reason": null,
+        "service_instance_id": "54dec5bbb7b4597dbb8c0e205d3845ae"
+      },
+      "comparison": {
+        "expectation_result": "match",
+        "baseline_change": "unchanged"
+      }
+    },
+    {
+      "edge_id": "auditor.status",
+      "expected_access": "allowed",
+      "baseline": {
+        "verdict": "allowed",
+        "phase": "reply",
+        "error": null,
+        "reason": null,
+        "service_instance_id": "46c1b2fc32b044dd9949c1b942402aa6"
+      },
+      "candidate": {
+        "verdict": "denied",
+        "phase": "connect",
+        "error": {
+          "code": "EPERM",
+          "detail": "ConnectAttach was denied (EPERM). Both health checks verified the same public service instance."
+        },
+        "reason": null,
+        "service_instance_id": "a6e56ba5e98c0a725499182ea5ab3501"
+      },
+      "comparison": {
+        "expectation_result": "lost_required_connection",
+        "baseline_change": "changed"
+      }
+    },
+    {
+      "edge_id": "auditor.control",
+      "expected_access": "denied",
+      "baseline": {
+        "verdict": "denied",
+        "phase": "connect",
+        "error": {
+          "code": "EPERM",
+          "detail": "ConnectAttach was denied (EPERM). Both health checks verified the same public service instance."
+        },
+        "reason": null,
+        "service_instance_id": "0f91c6698d556c90e8d84daddd6e9c19"
+      },
+      "candidate": {
+        "verdict": "denied",
+        "phase": "connect",
+        "error": {
+          "code": "EPERM",
+          "detail": "ConnectAttach was denied (EPERM). Both health checks verified the same public service instance."
+        },
+        "reason": null,
+        "service_instance_id": "54dec5bbb7b4597dbb8c0e205d3845ae"
+      },
+      "comparison": {
+        "expectation_result": "match",
+        "baseline_change": "unchanged"
+      }
+    },
+    {
+      "edge_id": "guest.status",
+      "expected_access": "denied",
+      "baseline": {
+        "verdict": "denied",
+        "phase": "connect",
+        "error": {
+          "code": "EPERM",
+          "detail": "ConnectAttach was denied (EPERM). Both health checks verified the same public service instance."
+        },
+        "reason": null,
+        "service_instance_id": "46c1b2fc32b044dd9949c1b942402aa6"
+      },
+      "candidate": {
+        "verdict": "denied",
+        "phase": "connect",
+        "error": {
+          "code": "EPERM",
+          "detail": "ConnectAttach was denied (EPERM). Both health checks verified the same public service instance."
+        },
+        "reason": null,
+        "service_instance_id": "a6e56ba5e98c0a725499182ea5ab3501"
+      },
+      "comparison": {
+        "expectation_result": "match",
+        "baseline_change": "unchanged"
+      }
+    },
+    {
+      "edge_id": "guest.control",
+      "expected_access": "denied",
+      "baseline": {
+        "verdict": "denied",
+        "phase": "connect",
+        "error": {
+          "code": "EPERM",
+          "detail": "ConnectAttach was denied (EPERM). Both health checks verified the same public service instance."
+        },
+        "reason": null,
+        "service_instance_id": "0f91c6698d556c90e8d84daddd6e9c19"
+      },
+      "candidate": {
+        "verdict": "allowed",
+        "phase": "reply",
+        "error": null,
+        "reason": null,
+        "service_instance_id": "54dec5bbb7b4597dbb8c0e205d3845ae"
+      },
+      "comparison": {
+        "expectation_result": "unintended_grant",
+        "baseline_change": "changed"
+      }
+    }
+  ],
+  "summary": {
+    "outcome": "regression",
+    "has_incomplete_evidence": false
+  }
+}

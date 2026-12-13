@@ -1,0 +1,37 @@
++ uname -a
+QNX pd-baseline 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
++ pidin info
+CPU:X86_64 Release:8.0.0  FreeMem:857MB/1023MB BootTime:Dec 13 07:36:16 UTC 2026
+Processes: 9, Threads: 25
+Processor1: 787118 Intel 686 F6M197S2 3696MHz FPU 
+Processor2: 787118 Intel 686 F6M197S2 3696MHz FPU 
++ cat /var/run/policydiff.boot
+b71f4752bf04136357ab8452b7b71839+ echo 
+
++ secpol -Q
+policy id:80000101 (immutable)
++ secpol -v
+SECPOL_BLOB_TYPE_MAP: OK
+SECPOL_BLOB_PMR: OK
+SECPOL_BLOB_PMA_RULES: OK
+SECPOL_BLOB_DERIVE: OK
++ secpol -t pd_status_t
+32
++ secpol -t pd_status_t -f connect
+-------------------------------------------------
+SECPOL_BLOB_PMR
+pd_status_t  crc:4cdcd443
+    CHANNEL_CONNECT allow root non-root subrange 5-5 (devb_t)
+    CHANNEL_CONNECT allow root non-root subrange 22-22 (pipe_t)
+    CHANNEL_CONNECT allow root non-root subrange 25-25 (random_t)
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-32 (pd_status_t)
+pd_operator_t  crc:5e3e9763
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-33 (pd_status_t,pd_control_t)
+pd_auditor_t  crc:59c87465
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-32 (pd_status_t)
++ openssl dgst -sha256 /data/policydiff/pd-status
+SHA2-256(/data/policydiff/pd-status)= 1d5c4bfa2c64cdc1e329a2312ab118162585733c8de916dd2787160832997a07
++ ls -la /dev/secpolgenerate
++ 2>&1 
+ls: /dev/secpolgenerate: No such file or directory
++ true

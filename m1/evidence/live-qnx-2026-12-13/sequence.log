@@ -1,0 +1,12 @@
+event=release label=health-initial pid=1036315
+event=exit label=health-initial pid=1036315 status=0
+event=release label=operator pid=1187867
+event=exit label=operator pid=1187867 status=0
+event=release label=health-before pid=1409054
+event=exit label=health-before pid=1409054 status=0
+event=release label=restricted pid=1339419
+event=exit label=restricted pid=1339419 status=10
+event=release label=health-after pid=1650715
+event=exit label=health-after pid=1650715 status=0
+event=release label=timeout-control pid=1904667
+event=exit label=timeout-control pid=1904667 status=11

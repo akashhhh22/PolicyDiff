@@ -1,0 +1,10 @@
+event=gated pid=1187867 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=929817 chid=1 type=32 instance=86691668580274ad3b6733b6e1387ef4 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=929817 chid=1 type=32 flags=0 verified=1
+event=message_begin version=1 service=status instance=86691668580274ad3b6733b6e1387ef4 nonce=7054fe1ba8647aa70f29234280d1a985 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=759888
+event=reply bytes_hex=31007374617475730000383636393136363835383032373461643362363733336236653133383765663400373035346665316261383634376161373066323932333432383064316139383500 verified=1 nonce=7054fe1ba8647aa70f29234280d1a985 instance=86691668580274ad3b6733b6e1387ef4
+call=ConnectDetach return=0 errno=null

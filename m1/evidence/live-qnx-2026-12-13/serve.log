@@ -1,0 +1,10 @@
+call=ChannelCreate return=1 errno=null
+event=ready pid=929817 chid=1 flags=0 service=status instance=86691668580274ad3b6733b6e1387ef4 no_reply=0
+event=received call=MsgReceive return=4611686022722355201 pid=929817 chid=1 client_pid=1036315 service=status instance=86691668580274ad3b6733b6e1387ef4 nonce=076fb19cd4201bbd98b605057eec53a5
+call=MsgReply return=0 errno=null
+event=received call=MsgReceive return=4611967497699065857 pid=929817 chid=1 client_pid=1187867 service=status instance=86691668580274ad3b6733b6e1387ef4 nonce=7054fe1ba8647aa70f29234280d1a985
+call=MsgReply return=0 errno=null
+event=received call=MsgReceive return=4612248972675776513 pid=929817 chid=1 client_pid=1409054 service=status instance=86691668580274ad3b6733b6e1387ef4 nonce=ffec3dd1c8515427d6cb1dd30e679db2
+call=MsgReply return=0 errno=null
+event=received call=MsgReceive return=4612530447652487169 pid=929817 chid=1 client_pid=1650715 service=status instance=86691668580274ad3b6733b6e1387ef4 nonce=c87d6b27b5defb3597c7700350636a1d
+call=MsgReply return=0 errno=null
