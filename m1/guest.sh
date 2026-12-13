@@ -1,9 +1,9 @@
-# Source from the guest inspection shell after setting PD_BIN and PD_EVIDENCE.
+# Source after setting PD_BIN, PD_EVIDENCE, and PD_IDENTITY_CHECK (the AWK file).
 # Set PD_PID, PD_CHID, PD_TYPE and PD_INSTANCE from verified service evidence.
 
 pd_inspect() {
-    pidin -p "$1" -f a_n
-    pidin -p "$1" users
+    pidin -p "$1" -f a_n &&
+    pidin -p "$1" users &&
     pidin -p "$1" abilities
 }
 
@@ -14,6 +14,7 @@ pd_serve() {
 
 pd_gate() {
     rm -f "$PD_EVIDENCE/$1.go" "$PD_EVIDENCE/$1.abort" || return 1
+    printf '%s\n' "$2" >"$PD_EVIDENCE/$1.type" || return 1
     (
         while [ ! -e "$PD_EVIDENCE/$1.go" ] && [ ! -e "$PD_EVIDENCE/$1.abort" ]; do
             sleep 0.2 2>/dev/null || sleep 1
@@ -30,7 +31,15 @@ pd_gate() {
 
 # Argument 2 is the actual PID independently inspected while the client is gated.
 pd_release() {
+    case "$2" in ''|0|*[!0-9]*) return 1;; esac
     if ! grep -q "^event=gated pid=$2 " "$PD_EVIDENCE/$1.log" || ! kill -0 "$2"; then
+        return 1
+    fi
+    probe_type=$(cat "$PD_EVIDENCE/$1.type") || return 1
+    if ! pd_inspect "$2" >"$PD_EVIDENCE/$1.identity" 2>&1 ||
+        ! awk -v pid="$2" -v security_type="$probe_type" -v uid=2000 -v gid=2000 \
+            -f "$PD_IDENTITY_CHECK" "$PD_EVIDENCE/$1.identity"; then
+        : >"$PD_EVIDENCE/$1.abort"
         return 1
     fi
     launcher=$(cat "$PD_EVIDENCE/$1.launcher") || return 1

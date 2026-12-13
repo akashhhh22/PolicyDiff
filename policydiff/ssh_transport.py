@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,9 +58,7 @@ class OpenSSHTransport:
             "-o",
             "ConnectTimeout=8",
             "-o",
-            "StrictHostKeyChecking=no",
-            "-o",
-            f"UserKnownHostsFile={os.devnull}",
+            "StrictHostKeyChecking=yes",
             "-o",
             "LogLevel=ERROR",
             "-o",
@@ -69,6 +66,14 @@ class OpenSSHTransport:
             "-o",
             "Ciphers=aes128-ctr,aes256-ctr",
         ]
+        if self.target.known_hosts is not None:
+            path = self.target.known_hosts.resolve().as_posix().replace('"', '\\"')
+            opts.extend([
+                "-o", f'UserKnownHostsFile="{path}"',
+                "-o", "GlobalKnownHostsFile=none",
+                "-o", "KnownHostsCommand=none",
+                "-o", "VerifyHostKeyDNS=no",
+            ])
         if self.target.ssh_port is not None:
             opts.extend([port_flag, str(self.target.ssh_port)])
         if self.target.ssh_identity:

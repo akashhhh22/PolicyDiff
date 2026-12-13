@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+from hashlib import sha256
+import pytest
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -42,6 +44,10 @@ class FakeGuestState:
     timeout_on_edge: set[str] = field(default_factory=set)
     timeout_in_preflight: bool = False
     boot_id_after: str | None = None
+    timeout_on_probe: str | None = None
+    boot_after_timeout: str | None = None
+    deny_boot_read_after_timeout: bool = False
+    bad_probe_identity: str | None = None
 
     def __post_init__(self) -> None:
         self._next_pid = 500
@@ -49,6 +55,8 @@ class FakeGuestState:
         self._pending_logs: dict[str, str] = {}
         self._health_count: dict[str, int] = {}
         self._boot_reads = 0
+        self._probe_timed_out = False
+        self._commands = []
 
 
 class MockQNXTransport:
@@ -61,6 +69,7 @@ class MockQNXTransport:
         return None
 
     def run(self, command: str, timeout: float = 10.0) -> CommandResult:
+        self.state._commands.append(command)
         if self.state.timeout_in_preflight and "uname" in command:
             raise TransportTimeoutError("Simulated SSH command deadline")
 
@@ -69,6 +78,11 @@ class MockQNXTransport:
 
         if command.startswith("cat ") and "policydiff.boot" in command:
             self.state._boot_reads += 1
+            if self.state._probe_timed_out:
+                if self.state.deny_boot_read_after_timeout:
+                    raise TransportTimeoutError("Guest no longer reachable")
+                if self.state.boot_after_timeout:
+                    return CommandResult(0, self.state.boot_after_timeout + "\n", "")
             if self.state._boot_reads > 1 and self.state.boot_id_after is not None:
                 return CommandResult(0, self.state.boot_id_after + "\n", "")
             return CommandResult(0, self.state.boot_id + "\n", "")
@@ -97,7 +111,7 @@ class MockQNXTransport:
             pid = self.state._next_pid
             self.state._pids[pid] = (typ, "2000:2000")
             chid = 3 if svc == "status" else 4
-            inst = f"{self.state.boot_id}-{svc}-inst"
+            inst = sha256(f"{self.state.boot_id}-{svc}".encode()).hexdigest()[:32]
             return CommandResult(
                 0,
                 f"{pid}\n---LOG---\n"
@@ -112,10 +126,10 @@ class MockQNXTransport:
             pid = int(m_pid.group(1))
             typ, uid_gid = self.state._pids[pid]
             uid, _, gid = uid_gid.partition(":")
-            out = (
-                f"{pid} pd-status {typ}\n"
-                f"pid={pid} uid={uid} euid={uid} gid={gid} egid={gid}\n"
-                f"1 3 PUBLIC\n2 4 PUBLIC\n"
+            chid = 3 if typ == "pd_status_t" else 4
+            out = self._identity(pid, typ, uid, gid) + (
+                f"pid tid name\n{pid} 1 pd-status\n"
+                f"    {chid:08x}: flags 00000000 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type {typ}\n"
             )
             return CommandResult(0, out, "")
 
@@ -137,6 +151,11 @@ class MockQNXTransport:
             self.state._pids[pid] = (client_type, "2000:2000")
 
             label = Path(log_path).stem
+            if label == self.state.timeout_on_probe:
+                self.state._probe_timed_out = True
+                raise TransportTimeoutError("Simulated late probe timeout")
+            assert 'awk -v pid="$cpid"' in command
+            assert command.index('awk -v pid="$cpid"') < command.index(f': >{log_path[:-4]}.go')
             self._prepare_probe_log(
                 log_path=log_path,
                 label=label,
@@ -147,10 +166,8 @@ class MockQNXTransport:
                 type_id=type_id,
                 inst=inst,
             )
-            pidin_out = (
-                f"{pid} pd-status {client_type}\n"
-                f"pid={pid} uid=2000 euid=2000 gid=2000 egid=2000\n"
-            )
+            bad_identity = label == self.state.bad_probe_identity
+            pidin_out = self._identity(pid, client_type, "100" if bad_identity else "2000", "2000")
             gated_line = (
                 f"event=gated pid={pid} uid=2000 euid=2000 gid=2000 egid=2000 "
                 f"service={svc} target_pid={target_pid} chid={chid} type={type_id} instance={inst} attach_only=0\n"
@@ -160,7 +177,7 @@ class MockQNXTransport:
             probe_exit = m_exit.group(1) if m_exit else "0"
             log_only = log_body[m_exit.end():] if m_exit else log_body
             combined = (
-                f"STAGE=DONE\n"
+                "STAGE=DONE\n"
                 f"CPID={pid}\n"
                 f"PROBE_EXIT={probe_exit}\n"
                 f"---PIDIN---\n{pidin_out}"
@@ -172,6 +189,14 @@ class MockQNXTransport:
             return CommandResult(0, "", "")
 
         return CommandResult(0, "", "")
+
+    @staticmethod
+    def _identity(pid: int, type_name: str, uid: str, gid: str) -> str:
+        return (
+            f"pid type name\n{pid} {type_name} pd-status\n"
+            "pid name uid gid euid egid suid sgid grouplist\n"
+            f"{pid} pd-status {uid} {gid} {uid} {gid} {uid} {gid} 2000\n"
+        )
 
     def _prepare_probe_log(
         self,
@@ -379,3 +404,49 @@ def test_mocked_preflight_timeout_and_cli_input_error_preserves_existing_file(tm
     bad_rc = run_cli(["--output", str(existing)])
     assert bad_rc == EXIT_INPUT_OR_OUTPUT_ERROR
     assert existing.read_text(encoding="utf-8") == "KEEP"
+
+
+@pytest.mark.parametrize("unreachable", [False, True])
+def test_late_host_timeout_preserves_confirmed_regression(tmp_path: Path, unreachable: bool) -> None:
+    rules = _baseline_rules()
+    rules[("pd_auditor_t", "pd_status_t")] = "denied"
+    baseline = FakeGuestState("baseline", "0x80000101", policy_rules=_baseline_rules())
+    candidate = FakeGuestState(
+        "candidate", "0x80000102", policy_rules=rules,
+        timeout_on_probe="guest.status.health_before", deny_boot_read_after_timeout=unreachable,
+    )
+    rc, report, _ = _run_mocked_cli(tmp_path, baseline, candidate)
+    assert rc == EXIT_REGRESSION
+    assert report["summary"] == {"outcome": "regression", "has_incomplete_evidence": True}
+    assert report["candidate"]["preflight_issue"] is None
+    edges = {edge["edge_id"]: edge for edge in report["edges"]}
+    assert edges["auditor.status"]["comparison"]["expectation_result"] == "lost_required_connection"
+    assert edges["guest.status"]["candidate"]["reason"] == "timeout"
+    assert edges["guest.status"]["candidate"]["phase"] == "health_before"
+    assert edges["guest.control"]["candidate"]["reason"] == "missing_observation"
+    if unreachable:
+        assert not any(cmd.startswith("kill -TERM ") for cmd in candidate._commands)
+
+
+def test_changed_boot_after_timeout_invalidates_already_completed_edges(tmp_path: Path) -> None:
+    baseline = FakeGuestState("baseline", "0x80000101", policy_rules=_baseline_rules())
+    candidate = FakeGuestState(
+        "candidate", "0x80000102", policy_rules=_baseline_rules(),
+        timeout_on_probe="guest.status.health_before", boot_after_timeout="rebooted",
+    )
+    rc, report, _ = _run_mocked_cli(tmp_path, baseline, candidate)
+    assert rc == EXIT_INCOMPLETE
+    assert report["candidate"]["boot_id"] == "rebooted"
+    assert report["candidate"]["preflight_issue"]["reason"] == "boot_mismatch"
+    assert all(edge["candidate"]["phase"] == "preflight" for edge in report["edges"])
+    assert not any(cmd.startswith("kill -TERM ") for cmd in candidate._commands)
+
+
+def test_wrong_credentials_make_an_apparent_reply_inconclusive(tmp_path: Path) -> None:
+    baseline = FakeGuestState("baseline", "0x80000101", policy_rules=_baseline_rules())
+    candidate = FakeGuestState(
+        "candidate", "0x80000102", policy_rules=_baseline_rules(), bad_probe_identity="operator.status"
+    )
+    rc, report, _ = _run_mocked_cli(tmp_path, baseline, candidate)
+    assert rc == EXIT_INCOMPLETE
+    assert report["edges"][0]["candidate"]["reason"] == "identity_mismatch"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -52,6 +53,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--candidate-policy-id", help="Expected candidate active immutable policy ID (dec or 0x hex)")
     parser.add_argument("--candidate-port", type=int, default=None, help="Candidate SSH port")
     parser.add_argument("--candidate-key", default=None, help="Candidate SSH private key path")
+    parser.add_argument("--known-hosts", type=Path, help="Dedicated OpenSSH known-hosts file for both guests")
 
     parser.add_argument("--fixture-sha256", default=None, help="Expected 64-hex SHA-256 of deployed fixture binary")
     parser.add_argument("--fixture-bin", type=Path, default=None, help="Optional local fixture binary to hash (and verify)")
@@ -159,6 +161,10 @@ def run_cli(
 
         if args.cmd_timeout <= 0:
             raise PolicyDiffInputError("--cmd-timeout must be positive")
+        if not re.fullmatch(r"[1-9][0-9]*:[1-9][0-9]*", args.uid_gid):
+            raise PolicyDiffInputError("--uid-gid must contain a non-root numeric UID and GID")
+        if args.known_hosts is not None and not args.known_hosts.is_file():
+            raise PolicyDiffInputError(f"Known-hosts file does not exist: {args.known_hosts}")
 
         expectations, expectations_sha = load_expectations(args.expectations)
         fixture_sha = _resolve_fixture_sha256(args)
@@ -171,6 +177,7 @@ def run_cli(
             expected_policy_id=baseline_policy_id,
             ssh_port=args.baseline_port,
             ssh_identity=args.baseline_key,
+            known_hosts=args.known_hosts,
             remote_bin=args.remote_bin,
             boot_marker_path=args.boot_marker_path,
             uid_gid=args.uid_gid,
@@ -181,6 +188,7 @@ def run_cli(
             expected_policy_id=candidate_policy_id,
             ssh_port=args.candidate_port,
             ssh_identity=args.candidate_key,
+            known_hosts=args.known_hosts,
             remote_bin=args.remote_bin,
             boot_marker_path=args.boot_marker_path,
             uid_gid=args.uid_gid,

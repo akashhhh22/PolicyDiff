@@ -47,6 +47,7 @@ class GuestTarget:
     expected_policy_id: int
     ssh_port: int | None = None
     ssh_identity: str | None = None
+    known_hosts: Path | None = None
     remote_bin: str = "/opt/policydiff/pd-status"
     boot_marker_path: str = "/var/run/policydiff.boot"
     uid_gid: str = "2000:2000"

@@ -68,6 +68,17 @@ def validate_report(report: dict[str, Any], schema_path: Path = DEFAULT_SCHEMA_P
         loc = ".".join(str(p) for p in first.path) or "<root>"
         raise PolicyDiffInputError(f"Report failed schema validation at {loc}: {first.message}")
 
+    if (
+        report["data_kind"] == "guest_run"
+        and report["baseline"]["boot_id"] is not None
+        and report["baseline"]["boot_id"] == report["candidate"]["boot_id"]
+        and (
+            report["candidate"]["preflight_issue"] is None
+            or report["candidate"]["preflight_issue"]["reason"] != "boot_mismatch"
+        )
+    ):
+        raise PolicyDiffInputError("Guest report reuses the baseline boot ID without invalidating the candidate")
+
     # Enforce producer rules from docs/backend-spec.md ("v1.0.0 validation gap")
     for boot_key in ("baseline", "candidate"):
         run = report[boot_key]

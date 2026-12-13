@@ -5,11 +5,13 @@ from __future__ import annotations
 import re
 import shlex
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from .diff import make_preflight_capture
 from .models import (
     EDGE_SPECS,
+    EDGE_IDS,
     IMMUTABLE_POLICY_BIT,
     SERVICE_TYPES,
     ErrorInfo,
@@ -23,6 +25,14 @@ from .ssh_transport import GuestTransport, TransportError, TransportTimeoutError
 _HEX_OR_DEC_RE = re.compile(r"\b(0x[0-9a-fA-F]+|\d+)\b")
 _SHA256_RE = re.compile(r"\b([0-9a-fA-F]{64})\b")
 _KV_RE = re.compile(r'([A-Za-z0-9_]+)=("[^"]*"|\S+)')
+_PIDIN_IDENTITY_AWK = Path(__file__).with_name("pidin_identity.awk").read_text(encoding="utf-8")
+_CHANNEL_RECORD = re.compile(
+    r"([0-9a-fA-F]{8}): flags ([0-9a-fA-F]{8}) PulseQ \d+ SendQ \d+ ReceiveQ \d+ ReplyQ \d+ Type (\S+)"
+)
+
+
+class _BootChanged(RuntimeError):
+    """The guest returned a different boot marker after successful preflight."""
 
 
 @dataclass
@@ -50,6 +60,8 @@ class _ProbeOutcome:
 def _parse_kv_line(line: str) -> dict[str, str]:
     parsed: dict[str, str] = {}
     for key, val in _KV_RE.findall(line):
+        if key in parsed:
+            return {}
         if len(val) >= 2 and val.startswith('"') and val.endswith('"'):
             val = val[1:-1]
         parsed[key] = val
@@ -94,22 +106,21 @@ def parse_secpol_query(output: str) -> int | None:
 
 def parse_secpol_type_id(output: str, type_name: str) -> int | None:
     """Parse numeric type ID from `secpol -t <type_name>` output."""
-    for line in output.splitlines():
-        stripped = line.strip()
-        if not stripped:
-            continue
-        # Prefer lines mentioning type_name if present, or standalone numeric line.
-        if type_name in stripped or _HEX_OR_DEC_RE.fullmatch(stripped):
-            nums = _HEX_OR_DEC_RE.findall(stripped)
-            for token in reversed(nums):
-                val = int(token, 0)
-                if val > 0:
-                    return val
-    for match in _HEX_OR_DEC_RE.finditer(output):
-        val = int(match.group(1), 0)
-        if val > 0:
-            return val
-    return None
+    match = re.fullmatch(rf"(?:{re.escape(type_name)}[ \t]+)?(0x[0-9a-fA-F]+|[0-9]+)", output.strip())
+    if match is None:
+        return None
+    token = match[1]
+    value = int(token, 16 if token.startswith("0x") else 10)
+    return value if 0 < value <= 0xFFFFFFFF else None
+
+
+def _pidin_row(lines: list[list[str]], header: list[str]) -> list[str]:
+    headers = [i for i, row in enumerate(lines) if row == header]
+    if len(headers) != 1:
+        return []
+    start = headers[0] + 1
+    end = next((i for i in range(start, len(lines)) if lines[i][0] == "pid"), len(lines))
+    return lines[start] if end == start + 1 else []
 
 
 def verify_pidin_identity(
@@ -117,49 +128,53 @@ def verify_pidin_identity(
     *,
     expected_pid: int,
     expected_type_name: str,
-    expected_type_id: int | None,
     expected_uid_gid: str,
 ) -> tuple[bool, str]:
     """Verify live process PID, security type, and UID:GID from `pidin` output."""
-    pid_str = str(expected_pid)
+    # Keep these table boundaries and columns in sync with the pre-release AWK check.
+    pid = str(expected_pid)
     uid, _, gid = expected_uid_gid.partition(":")
-    lines = [ln.strip() for ln in pidin_output.splitlines() if ln.strip()]
-    has_pid = any(re.search(rf"\b{re.escape(pid_str)}\b", ln) for ln in lines)
-    if not has_pid:
-        return False, f"pidin output missing expected PID {expected_pid}"
-
-    type_ok = any(expected_type_name in ln for ln in lines)
-    if not type_ok and expected_type_id is not None:
-        type_ok = any(
-            re.search(rf"\b{expected_type_id}\b", ln)
-            and re.search(rf"\b{re.escape(pid_str)}\b", ln)
-            for ln in lines
-        )
-    if not type_ok:
-        return False, f"pidin output did not verify type {expected_type_name}"
-
-    uid_ok = any(re.search(rf"\b{re.escape(uid)}\b", ln) for ln in lines)
-    gid_ok = any(re.search(rf"\b{re.escape(gid)}\b", ln) for ln in lines)
-    if not (uid_ok and gid_ok):
-        return False, f"pidin output did not verify UID:GID {expected_uid_gid}"
-
+    lines = [line.split() for line in pidin_output.splitlines() if line.strip()]
+    kind = _pidin_row(lines, "pid type name".split())
+    if len(kind) != 3 or kind[:2] != [pid, expected_type_name]:
+        return False, f"Expected one process type row for PID {pid} and type {expected_type_name}"
+    users = _pidin_row(lines, "pid name uid gid euid egid suid sgid grouplist".split())
+    if (
+        len(users) < 8
+        or users[0] != pid
+        or users[2:6] != [uid, gid, uid, gid]
+        or not all(re.fullmatch(r"[0-9]+", field) for field in users[2:8])
+    ):
+        return False, f"Expected one users row for PID {pid} with real and effective UID:GID {expected_uid_gid}"
     return True, "ok"
 
 
-def verify_pidin_channel(pidin_channels_output: str, expected_chid: int) -> tuple[bool, str]:
-    """Confirm expected channel ID is present and not marked private."""
-    chid_dec = str(expected_chid)
-    chid_hex = f"{expected_chid:x}"
-    pattern = re.compile(
-        rf"(?:\b{re.escape(chid_dec)}\b|\b0*{re.escape(chid_hex)}:)",
-        re.IGNORECASE,
-    )
+def verify_pidin_channel(
+    pidin_channels_output: str, *, expected_pid: int, expected_chid: int, expected_type: str
+) -> tuple[bool, str]:
+    """Check the pinned PID's actual ChannelCreate(0) record and security type."""
+    in_channels = False
+    channel_headers = 0
+    owner = None
+    records = []
     for line in pidin_channels_output.splitlines():
-        if pattern.search(line):
-            if "PRIVATE" in line.upper():
-                return False, f"channel {expected_chid} reported as PRIVATE"
-            return True, "ok"
-    return False, f"channel {expected_chid} not found in pidin channels output"
+        fields = line.split()
+        if fields and fields[0] == "pid":
+            in_channels = fields == ["pid", "tid", "name"]
+            channel_headers += in_channels
+            owner = None
+        elif in_channels and fields:
+            record = _CHANNEL_RECORD.fullmatch(line.strip())
+            if record:
+                if owner == expected_pid and int(record[1], 16) == expected_chid:
+                    records.append(record.groups())
+            elif len(fields) == 3 and re.fullmatch(r"[0-9]+", fields[0]) and re.fullmatch(r"[0-9]+", fields[1]):
+                owner = int(fields[0])
+            else:
+                return False, "Unrecognized pidin channel table row"
+    if channel_headers != 1 or len(records) != 1 or records[0][1:] != ("00000000", expected_type):
+        return False, f"Expected one public channel {expected_chid} of type {expected_type} for PID {expected_pid}"
+    return True, "ok"
 
 
 class QNXGuestRunner:
@@ -387,13 +402,8 @@ class QNXGuestRunner:
 
         launcher_part, _, log_part = out.partition("---LOG---")
         launcher_pid = launcher_part.strip().splitlines()[-1].strip() if launcher_part.strip() else ""
-        ready_kv: dict[str, str] | None = None
-        for line in log_part.splitlines():
-            if line.startswith("event=ready "):
-                ready_kv = _parse_kv_line(line)
-                break
-
-        if not ready_kv or "pid" not in ready_kv or "chid" not in ready_kv or "instance" not in ready_kv:
+        records = [_parse_kv_line(line) for line in log_part.splitlines() if line.startswith("event=ready ")]
+        if not records:
             return (
                 None,
                 ErrorInfo(
@@ -402,6 +412,17 @@ class QNXGuestRunner:
                 ),
                 "service_unavailable",
             )
+
+        ready_kv = records[0]
+        if (
+            len(records) != 1
+            or not re.fullmatch(r"[1-9][0-9]*", ready_kv.get("pid", ""))
+            or not re.fullmatch(r"[0-9]+", ready_kv.get("chid", ""))
+            or not re.fullmatch(r"[0-9a-f]{32}", ready_kv.get("instance", ""))
+            or ready_kv.get("service") != service_name
+            or ready_kv.get("flags") != "0"
+        ):
+            return None, ErrorInfo("INVALID_READY_RECORD", f"Invalid {service_name} ready record"), "identity_mismatch"
 
         pid = int(ready_kv["pid"])
         chid = int(ready_kv["chid"])
@@ -425,7 +446,6 @@ class QNXGuestRunner:
             out_p,
             expected_pid=pid,
             expected_type_name=type_name,
-            expected_type_id=type_id,
             expected_uid_gid=self.target.uid_gid,
         )
         if not id_ok:
@@ -438,7 +458,7 @@ class QNXGuestRunner:
                 "identity_mismatch",
             )
 
-        ch_ok, ch_msg = verify_pidin_channel(out_p, chid)
+        ch_ok, ch_msg = verify_pidin_channel(out_p, expected_pid=pid, expected_chid=chid, expected_type=type_name)
         if not ch_ok:
             return (
                 None,
@@ -502,6 +522,11 @@ class QNXGuestRunner:
         svc_q = shlex.quote(svc.service_name)
         inst_q = shlex.quote(svc.instance_token)
         uid_part, _, gid_part = self.target.uid_gid.partition(":")
+        identity_check = (
+            f"awk -v pid=\"$cpid\" -v security_type={type_q} "
+            f"-v uid={shlex.quote(uid_part)} -v gid={shlex.quote(gid_part)} "
+            f"{shlex.quote(_PIDIN_IDENTITY_AWK)} {pidin_q}"
+        )
 
         # Gate client -> wait event=gated -> inspect live PID via pidin -> verify before release ->
         # release with 10s watchdog -> wait for exit -> return pidin & probe log.
@@ -516,14 +541,14 @@ class QNXGuestRunner:
             f"if grep -q '^event=gated ' {log_q} 2>/dev/null; then break; fi; "
             f"sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; "
             f"cpid=$(sed -n 's/^event=gated pid=\\([0-9]*\\) .*/\\1/p' {log_q} 2>/dev/null); "
+            f"case \"$cpid\" in ''|0|*[!0-9]*) cpid=;; esac; "
             f"if [ -z \"$cpid\" ]; then "
             f": >{abort_q}; wait \"$launcher\" 2>/dev/null || true; "
             f"echo 'STAGE=GATE_FAILED'; cat {log_q} 2>/dev/null || true; "
             f"else "
             f"(pidin -p \"$cpid\" -f a_n && pidin -p \"$cpid\" users && pidin -p \"$cpid\" abilities) >{pidin_q} 2>&1; "
             f"pidin_rc=$?; "
-            f"if [ $pidin_rc -ne 0 ] || ! grep -q {shlex.quote(client_type)} {pidin_q} "
-            f"|| ! grep -q {shlex.quote(uid_part)} {pidin_q} || ! grep -q {shlex.quote(gid_part)} {pidin_q}; then "
+            f"if [ $pidin_rc -ne 0 ] || ! {identity_check}; then "
             f": >{abort_q}; wait \"$launcher\" 2>/dev/null || true; "
             f"echo 'STAGE=IDENTITY_FAILED'; echo \"CPID=$cpid\"; "
             f"echo '---PIDIN---'; cat {pidin_q} 2>/dev/null || true; "
@@ -543,7 +568,7 @@ class QNXGuestRunner:
         )
 
         rc, out, err = self._exec(probe_cmd)
-        if "STAGE=GATE_FAILED" in out or ("STAGE=DONE" not in out and "STAGE=IDENTITY_FAILED" not in out):
+        if rc != 0 or "STAGE=GATE_FAILED" in out or ("STAGE=DONE" not in out and "STAGE=IDENTITY_FAILED" not in out):
             return _ProbeOutcome(
                 status="inconclusive",
                 phase=default_phase if default_phase in ("health_before", "health_after") else "identity",
@@ -555,8 +580,8 @@ class QNXGuestRunner:
                 raw_details={"client_type": client_type, "output": out},
             )
 
-        cpid_match = re.search(r"^CPID=(\d+)\s*$", out, re.MULTILINE)
-        client_pid = int(cpid_match.group(1)) if cpid_match else 0
+        pids = re.findall(r"^CPID=([1-9][0-9]*)$", out, re.MULTILINE)
+        client_pid = int(pids[0]) if len(pids) == 1 else 0
         _, _, after_pidin = out.partition("---PIDIN---\n")
         pidin_text, _, log_text = after_pidin.partition("\n---LOG---\n")
 
@@ -564,9 +589,16 @@ class QNXGuestRunner:
             pidin_text,
             expected_pid=client_pid,
             expected_type_name=client_type,
-            expected_type_id=client_type_id,
             expected_uid_gid=self.target.uid_gid,
         )
+        gates = [_parse_kv_line(line) for line in log_text.splitlines() if line.startswith("event=gated ")]
+        expected_gate = {
+            "pid": str(client_pid), "uid": uid_part, "euid": uid_part, "gid": gid_part, "egid": gid_part,
+            "service": svc.service_name, "target_pid": str(svc.pid), "chid": str(svc.chid),
+            "type": str(svc.type_id), "instance": svc.instance_token, "attach_only": "0",
+        }
+        if not client_pid or len(gates) != 1 or any(gates[0].get(key) != value for key, value in expected_gate.items()):
+            id_ok, id_msg = False, "Gated client record does not identify the inspected worker and intended endpoint"
         if "STAGE=IDENTITY_FAILED" in out or not id_ok:
             return _ProbeOutcome(
                 status="inconclusive",
@@ -663,7 +695,7 @@ class QNXGuestRunner:
             errno_name = attach_kv.get("errno_name", "UNKNOWN")
             errno_num = attach_kv.get("errno", "?")
             detail_msg = attach_kv.get("detail", "")
-            if errno_name == "EPERM":
+            if errno_name == "EPERM" and errno_num == "1":
                 return _ProbeOutcome(
                     status="eperm",
                     phase="connect",
@@ -703,7 +735,15 @@ class QNXGuestRunner:
                 raw_details=raw_details,
             )
 
-        if endpoint_kv is None or endpoint_kv.get("verified") != "1":
+        if (
+            endpoint_kv is None
+            or endpoint_kv.get("verified") != "1"
+            or endpoint_kv.get("pid") != str(svc.pid)
+            or endpoint_kv.get("chid") != str(svc.chid)
+            or endpoint_kv.get("type") != str(svc.type_id)
+            or endpoint_kv.get("coid") != attach_kv.get("return")
+            or endpoint_kv.get("coid") != server_info_kv.get("return")
+        ):
             return _ProbeOutcome(
                 status="inconclusive",
                 phase=default_phase if default_phase in ("health_before", "health_after") else "identity",
@@ -776,6 +816,26 @@ class QNXGuestRunner:
         except TransportError:
             pass
 
+    def _check_boot(self, metadata: RunMetadata) -> None:
+        rc, output, error = self._exec(f"cat {shlex.quote(self.target.boot_marker_path)}")
+        marker = output.strip()
+        if rc or not marker or any(ch.isspace() for ch in marker):
+            raise TransportError(f"Could not recheck boot marker: {error.strip() or output.strip()}")
+        if marker != metadata.boot_id:
+            raise _BootChanged(marker)
+
+    def _changed_boot_capture(self, metadata: RunMetadata, marker: str) -> RunCapture:
+        return make_preflight_capture(
+            metadata.image_label,
+            "boot_mismatch",
+            "BOOT_MARKER_CHANGED",
+            f"Boot marker changed during capture (expected {metadata.boot_id!r}, observed {marker!r}).",
+            boot_id=marker,
+            qnx_version=metadata.qnx_version,
+            policy_id=metadata.policy_id,
+            raw_log=self.raw_log,
+        )
+
     def capture(self) -> RunCapture:
         """Execute full preflight, service launch, 6-edge probes, and boot-marker recheck."""
         metadata, failed_capture = self._preflight()
@@ -786,6 +846,11 @@ class QNXGuestRunner:
         services: dict[str, ServiceInstance | None] = {}
         svc_errors: dict[str, tuple[ErrorInfo, str]] = {}
         observations: dict[str, Observation] = {}
+        verified_observations: dict[str, Observation] = {}
+        active_edge: str | None = None
+        active_phase = "runner"
+        preceding_denial = ""
+        can_stop_services = True
 
         try:
             type_ids: dict[str, int | None] = {}
@@ -800,6 +865,13 @@ class QNXGuestRunner:
                     svc_errors[svc_name] = (err, reason)
 
             for edge_id, _role, client_type, svc_name in EDGE_SPECS:
+                if active_edge is not None:
+                    active_phase = "runner"
+                    self._check_boot(metadata)
+                    verified_observations[active_edge] = observations[active_edge]
+                active_edge = edge_id
+                active_phase = "health_before"
+                preceding_denial = ""
                 svc = services.get(svc_name)
                 if svc is None:
                     err_info, reason = svc_errors[svc_name]
@@ -838,6 +910,7 @@ class QNXGuestRunner:
                     continue
 
                 # 2. Measured edge probe
+                active_phase = "connect"
                 measured = self._run_probe(
                     svc=svc,
                     client_type=client_type,
@@ -861,6 +934,8 @@ class QNXGuestRunner:
 
                 if measured.status == "eperm":
                     # 3. Post-denial health bracket against same verified instance
+                    active_phase = "health_after"
+                    preceding_denial = f" Preceding probe: {measured.error.detail}"
                     ha = self._run_probe(
                         svc=svc,
                         client_type=svc.type_name,
@@ -922,45 +997,45 @@ class QNXGuestRunner:
                     },
                 )
 
-            # Re-verify boot marker did not change mid-run
-            rc_end, out_end, _ = self._exec(
-                f"cat {shlex.quote(self.target.boot_marker_path)}"
-            )
-            if rc_end != 0 or out_end.strip() != metadata.boot_id:
-                return make_preflight_capture(
-                    metadata.image_label,
-                    "boot_mismatch",
-                    "BOOT_MARKER_CHANGED",
-                    f"Boot marker changed during capture (expected {metadata.boot_id!r}, observed {out_end.strip()!r}).",
-                    boot_id=out_end.strip() or metadata.boot_id,
-                    qnx_version=metadata.qnx_version,
-                    policy_id=metadata.policy_id,
-                    raw_log=self.raw_log,
-                )
+            active_phase = "runner"
+            self._check_boot(metadata)
 
-        except TransportTimeoutError as exc:
-            return make_preflight_capture(
-                metadata.image_label,
-                "timeout",
-                "HOST_COMMAND_TIMEOUT",
-                str(exc),
-                boot_id=metadata.boot_id,
-                qnx_version=metadata.qnx_version,
-                policy_id=metadata.policy_id,
-                raw_log=self.raw_log,
-            )
+        except _BootChanged as exc:
+            can_stop_services = False
+            return self._changed_boot_capture(metadata, str(exc))
         except TransportError as exc:
-            return make_preflight_capture(
-                metadata.image_label,
-                "transport_error",
-                "SSH_TRANSPORT_ERROR",
-                str(exc),
-                boot_id=metadata.boot_id,
-                qnx_version=metadata.qnx_version,
-                policy_id=metadata.policy_id,
-                raw_log=self.raw_log,
-            )
+            # Retain only checkpointed observations if the guest is unreachable.
+            try:
+                self._check_boot(metadata)
+            except _BootChanged as changed:
+                can_stop_services = False
+                return self._changed_boot_capture(metadata, str(changed))
+            except TransportError:
+                can_stop_services = False
+                observations = verified_observations
+            if active_edge is not None and active_edge not in observations:
+                timed_out = isinstance(exc, TransportTimeoutError)
+                observations[active_edge] = Observation(
+                    verdict="inconclusive",
+                    phase=active_phase,
+                    error=ErrorInfo(
+                        "HOST_COMMAND_TIMEOUT" if timed_out else "SSH_TRANSPORT_ERROR",
+                        str(exc) + preceding_denial,
+                    ),
+                    reason="timeout" if timed_out else "transport_error",
+                    service_instance_id=None,
+                )
+            for edge_id in EDGE_IDS:
+                if edge_id not in observations:
+                    observations[edge_id] = Observation(
+                        verdict="inconclusive",
+                        phase="runner",
+                        error=ErrorInfo("MISSING_OBSERVATION", f"Capture stopped before verifying {edge_id}: {exc}"),
+                        reason="missing_observation",
+                        service_instance_id=None,
+                    )
         finally:
-            self._stop_services(services)
+            if can_stop_services:
+                self._stop_services(services)
 
         return RunCapture(metadata=metadata, observations=observations, raw_log=self.raw_log)

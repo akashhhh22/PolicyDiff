@@ -16,5 +16,12 @@ dependencies = [
 [project.scripts]
 policydiff = "policydiff.cli:main"
 
+[tool.setuptools]
+packages = ["policydiff", "contracts"]
+
+[tool.setuptools.package-data]
+policydiff = ["pidin_identity.awk"]
+contracts = ["report-v1.schema.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
