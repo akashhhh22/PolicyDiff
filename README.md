@@ -4,6 +4,14 @@
 
 ---
 
+## Verified QNX demo
+
+On two enforcing QNX OS 8.0 guests, `guest.control` changed from Denied to Allowed, and `auditor.status` changed from Allowed to Denied. The other four checks stayed unchanged.
+
+[Native run evidence](reports/native-2a416e6/README.md) · [JSON report](reports/native-2a416e6/report.json)
+
+---
+
 ## Why It Matters
 
 Static policy diffs miss runtime ability inheritance, `settypeid` / `on -T` type transitions, and microkernel enforcement behavior. **PolicyDiff** executes a byte-identical native QNX C fixture (`pd-status`) on two separately booted, enforcing (`--secpol=secure`) QNX OS 8.0 guests—**Baseline** and **Candidate**—using real `ChannelCreate()`, `ConnectAttach()`, `ConnectServerInfo()`, `MsgSend()`, `MsgReceive()`, `MsgReply()`, and `timer_timeout()` calls, then validates every observed edge against a reviewed access matrix.
