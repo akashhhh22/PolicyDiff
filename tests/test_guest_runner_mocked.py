@@ -310,8 +310,9 @@ def test_mocked_guest_clean_run(tmp_path: Path) -> None:
     assert report["summary"] == {"outcome": "pass", "has_incomplete_evidence": False}
     assert out_html.exists()
     html_text = out_html.read_text(encoding="utf-8")
-    assert "OUTCOME: PASS" in html_text
-    assert "LIVE GUEST RUN" in html_text
+    assert "<title>PolicyDiff · Pass</title>" in html_text
+    assert "QNX guest run" in html_text
+    assert "Raw probe and pidin trace" in html_text
     assert (tmp_path / "raw" / "baseline.log").exists()
 
 
@@ -335,7 +336,7 @@ def test_mocked_guest_regression_run(tmp_path: Path) -> None:
         "expectation_result": "unintended_grant",
         "baseline_change": "changed",
     }
-    assert "OUTCOME: REGRESSION" in out_html.read_text(encoding="utf-8")
+    assert "2 regressions · 4 unchanged · Evidence complete" in out_html.read_text(encoding="utf-8")
 
 
 def test_mocked_guest_incomplete_service_unavailable(tmp_path: Path) -> None:
