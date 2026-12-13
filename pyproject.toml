@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "policydiff"
+version = "1.0.0"
+description = "Cross-boot QNX OS 8.0 security policy IPC access regression checker"
+readme = "docs/backend-spec.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "jsonschema>=4.20",
+]
+
+[project.scripts]
+policydiff = "policydiff.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

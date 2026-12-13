@@ -13,8 +13,17 @@ pd_serve() {
 }
 
 pd_gate() {
-    mkfifo "$PD_EVIDENCE/$1.gate" || return 1
-    cat "$PD_EVIDENCE/$1.gate" | on -T "$2" -u 2000:2000 "$PD_BIN" probe \
+    rm -f "$PD_EVIDENCE/$1.go" "$PD_EVIDENCE/$1.abort" || return 1
+    (
+        while [ ! -e "$PD_EVIDENCE/$1.go" ] && [ ! -e "$PD_EVIDENCE/$1.abort" ]; do
+            sleep 0.2 2>/dev/null || sleep 1
+        done
+        if [ -e "$PD_EVIDENCE/$1.go" ]; then
+            printf '\n'
+        else
+            printf 'abort\n'
+        fi
+    ) 2>/dev/null | on -T "$2" -u 2000:2000 "$PD_BIN" probe \
         "$PD_PID" "$PD_CHID" "$PD_TYPE" "$PD_INSTANCE" ${3:+"$3"} >"$PD_EVIDENCE/$1.log" 2>&1 &
     printf '%s\n' "$!" >"$PD_EVIDENCE/$1.launcher"
 }
@@ -35,7 +44,7 @@ pd_release() {
         kill -TERM "$2"
     ) &
     watchdog=$!
-    printf '\n' >"$PD_EVIDENCE/$1.gate"
+    : >"$PD_EVIDENCE/$1.go"
     probe_status=0
     wait "$launcher" || probe_status=$?
     kill -TERM "$watchdog" 2>/dev/null || :
