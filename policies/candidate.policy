@@ -1,0 +1,28 @@
+# Merge with the selected guest's reviewed enforcing base policy.
+# Candidate PolicyDiff 6-edge matrix matching the seeded regression in examples/regression.json:
+# - auditor.status revoked (lost_required_connection)
+# - guest.control granted (unintended_grant)
+type pd_status_t;
+type pd_control_t;
+type pd_operator_t;
+type pd_auditor_t;
+type pd_guest_t;
+
+allow pd_status_t self:ability {
+    nonroot
+    public_channel
+};
+
+allow pd_control_t self:ability {
+    nonroot
+    public_channel
+};
+
+# Health check connections (outside the six measured edges)
+allow pd_status_t pd_status_t:channel connect;
+allow pd_control_t pd_control_t:channel connect;
+
+# Measured connections
+allow pd_operator_t pd_status_t:channel connect;
+allow pd_operator_t pd_control_t:channel connect;
+allow pd_guest_t pd_control_t:channel connect;

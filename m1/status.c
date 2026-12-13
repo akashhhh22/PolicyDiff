@@ -10,10 +10,9 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { TOKEN_BYTES = 16, TOKEN_SIZE = 2 * TOKEN_BYTES + 1 };
+enum { TOKEN_BYTES = 16, TOKEN_SIZE = 2 * TOKEN_BYTES + 1, SERVICE_SIZE = 8 };
 enum { ATTACH_DENIED = 10, MESSAGE_TIMEOUT = 11, INCOMPLETE = 12 };
 static const char hex[] = "0123456789abcdef";
-static const char service_id[] = "status";
 static const char version[] = "1";
 
 struct request {
@@ -22,12 +21,12 @@ struct request {
 
 struct reply {
     char version[sizeof version];
-    char service[sizeof service_id];
+    char service[SERVICE_SIZE];
     char instance[TOKEN_SIZE];
     char nonce[TOKEN_SIZE];
 };
 
-_Static_assert(sizeof(struct reply) == 75, "Unexpected status reply layout");
+_Static_assert(sizeof(struct reply) == 76, "Unexpected IPC reply layout");
 
 static volatile sig_atomic_t timer_armed;
 
@@ -96,9 +95,22 @@ static int make_token(char token[TOKEN_SIZE])
     return 0;
 }
 
-static int serve(int no_reply)
+static int valid_service(const char *service_id)
 {
-    struct reply reply = { .version = "1", .service = "status" };
+    return strcmp(service_id, "status") == 0 || strcmp(service_id, "control") == 0;
+}
+
+static void init_reply_header(struct reply *reply, const char *service_id)
+{
+    memset(reply, 0, sizeof *reply);
+    memcpy(reply->version, version, sizeof version);
+    memcpy(reply->service, service_id, strlen(service_id) + 1);
+}
+
+static int serve(const char *service_id, int no_reply)
+{
+    struct reply reply;
+    init_reply_header(&reply, service_id);
     if (make_token(reply.instance) == -1) {
         return INCOMPLETE;
     }
@@ -133,8 +145,8 @@ static int serve(int no_reply)
             continue;
         }
         printf("event=received call=MsgReceive return=%jd pid=%ld chid=%d client_pid=%ld "
-               "instance=%s nonce=%s\n", (intmax_t)rcvid, (long)getpid(), chid,
-               (long)info.pid, reply.instance, message.request.nonce);
+               "service=%s instance=%s nonce=%s\n", (intmax_t)rcvid, (long)getpid(), chid,
+               (long)info.pid, service_id, reply.instance, message.request.nonce);
         if (no_reply) {
             printf("event=withholding_reply nonce=%s\n", message.request.nonce);
             for (;;) {
@@ -161,13 +173,14 @@ static void watchdog_exit(int signal_number)
     _exit(124);
 }
 
-static int exchange(int coid, const char *instance)
+static int exchange(const char *service_id, int coid, const char *instance)
 {
     struct request request;
     struct reply reply;
-    struct reply expected = { .version = "1", .service = "status" };
+    struct reply expected;
     struct timespec started, ended;
     const struct timespec deadline = { .tv_sec = 1, .tv_nsec = 0 };
+    init_reply_header(&expected, service_id);
     if (make_token(request.nonce) == -1) {
         return INCOMPLETE;
     }
@@ -217,7 +230,8 @@ static int exchange(int coid, const char *instance)
     return verified ? 0 : INCOMPLETE;
 }
 
-static int probe(pid_t pid, int chid, unsigned long type, const char *instance, int attach_only)
+static int probe(const char *service_id, pid_t pid, int chid, unsigned long type,
+                 const char *instance, int attach_only)
 {
     struct sigaction action = { .sa_handler = watchdog_exit };
     sigemptyset(&action.sa_mask);
@@ -225,10 +239,10 @@ static int probe(pid_t pid, int chid, unsigned long type, const char *instance, 
         call_result("sigaction", -1, errno);
         return INCOMPLETE;
     }
-    printf("event=gated pid=%ld uid=%lu euid=%lu gid=%lu egid=%lu target_pid=%ld "
+    printf("event=gated pid=%ld uid=%lu euid=%lu gid=%lu egid=%lu service=%s target_pid=%ld "
            "chid=%d type=%lu instance=%s attach_only=%d\n",
            (long)getpid(), (unsigned long)getuid(), (unsigned long)geteuid(),
-           (unsigned long)getgid(), (unsigned long)getegid(), (long)pid, chid,
+           (unsigned long)getgid(), (unsigned long)getegid(), service_id, (long)pid, chid,
            type, instance, attach_only);
     if (getchar() != '\n') {
         puts("event=gate_closed");
@@ -252,7 +266,7 @@ static int probe(pid_t pid, int chid, unsigned long type, const char *instance, 
                coid, (long)info.pid, info.chid, (unsigned long)info.type_id,
                (unsigned)(unsigned short)info.flags, verified);
         if (verified) {
-            result = attach_only ? 0 : exchange(coid, instance);
+            result = attach_only ? 0 : exchange(service_id, coid, instance);
         }
     }
     int detached = ConnectDetach(coid);
@@ -275,21 +289,34 @@ static int number(const char *text, unsigned long maximum, unsigned long *value)
 int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
-    if (argc == 2 && strcmp(argv[1], "serve") == 0) {
-        return serve(0);
+    const char *service_id = "status";
+    int idx = 1;
+    if (argc >= 3 && strcmp(argv[1], "--service") == 0) {
+        if (!valid_service(argv[2])) {
+            fputs("usage: pd-status [--service status|control] serve | no-reply | "
+                  "probe PID CHID TYPE_ID INSTANCE [attach-only]\n", stderr);
+            return INCOMPLETE;
+        }
+        service_id = argv[2];
+        idx = 3;
     }
-    if (argc == 2 && strcmp(argv[1], "no-reply") == 0) {
-        return serve(1);
+    int rem = argc - idx;
+    if (rem == 1 && strcmp(argv[idx], "serve") == 0) {
+        return serve(service_id, 0);
+    }
+    if (rem == 1 && strcmp(argv[idx], "no-reply") == 0) {
+        return serve(service_id, 1);
     }
     unsigned long pid, chid, type;
-    if ((argc == 6 || (argc == 7 && strcmp(argv[6], "attach-only") == 0)) &&
-        strcmp(argv[1], "probe") == 0 &&
-        number(argv[2], INT_MAX, &pid) && pid > 0 &&
-        number(argv[3], INT_MAX, &chid) &&
-        number(argv[4], 0xffffffffUL, &type) && type > 0 &&
-        strlen(argv[5]) == TOKEN_SIZE - 1 && strspn(argv[5], hex) == TOKEN_SIZE - 1) {
-        return probe((pid_t)pid, (int)chid, type, argv[5], argc == 7);
+    if ((rem == 5 || (rem == 6 && strcmp(argv[idx + 5], "attach-only") == 0)) &&
+        strcmp(argv[idx], "probe") == 0 &&
+        number(argv[idx + 1], INT_MAX, &pid) && pid > 0 &&
+        number(argv[idx + 2], INT_MAX, &chid) &&
+        number(argv[idx + 3], 0xffffffffUL, &type) && type > 0 &&
+        strlen(argv[idx + 4]) == TOKEN_SIZE - 1 && strspn(argv[idx + 4], hex) == TOKEN_SIZE - 1) {
+        return probe(service_id, (pid_t)pid, (int)chid, type, argv[idx + 4], rem == 6);
     }
-    fputs("usage: pd-status serve | no-reply | probe PID CHID TYPE_ID INSTANCE [attach-only]\n", stderr);
+    fputs("usage: pd-status [--service status|control] serve | no-reply | "
+          "probe PID CHID TYPE_ID INSTANCE [attach-only]\n", stderr);
     return INCOMPLETE;
 }

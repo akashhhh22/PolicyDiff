@@ -1,0 +1,8 @@
+{
+  "operator.status": "allowed",
+  "operator.control": "allowed",
+  "auditor.status": "allowed",
+  "auditor.control": "denied",
+  "guest.status": "denied",
+  "guest.control": "denied"
+}
