@@ -1,0 +1,10 @@
+QNX Software Center installed profile: 1797148825499.profile.gz
+Installation: D:/QNX/QNX800
+Package ID  Installed version  QNX marketing version
+com.qnx.qnx800.host.mkqnximage  0.6.0.06031T202610011839L  GA8.0.6
+com.qnx.qnx800.host.win.x86_64.gcc  12.2.0.01008T202610011452L  GA8.0.6
+com.qnx.qnx800.host.win.x86_64.secpol  0.6.0.06031T202610011839L  GA8.0.6
+com.qnx.qnx800.target.microkernel.core  2.8.0.00047T202610300907L  GA8.0.6
+
+Source: installed profile below %USERPROFILE%/.qnx/swupdate/swupdate_profiles,
+reading the unit version and com.qnx.marketingVersion property for each package.

@@ -1,0 +1,17 @@
+{
+  "fixture": "1d5c4bfa2c64cdc1e329a2312ab118162585733c8de916dd2787160832997a07",
+  "baseline": {
+    "policy_source_sha256": "0ab990c991b4ff465d0b2e24f186570121e8bc35f0b6afd80a8f246166316e0c",
+    "compiled_policy_sha256": "7efd057903b197a1c696e96797672818ad7b1d35b8ac9f5a5c29cde36c970386",
+    "images_preboot_sha256": {
+      "output/disk-vbox.vmdk": "32438fb2d0405842e57d56bec1ad0de2c4b99ac23eb89790585fcc165287f6f1"
+    }
+  },
+  "candidate": {
+    "policy_source_sha256": "8f939ed0ca9bee7742fe92bf6f03acd96965cb8c3c16e9b4d2e45d8e136e0a45",
+    "compiled_policy_sha256": "b6820a68ce0e344303b89415d4ed75ba9bd5ab6b37b238c1b3db1e133e8bc85c",
+    "images_preboot_sha256": {
+      "output/disk-vbox.vmdk": "443de6e371e466236023f8eb2ce8a93933ba4a86e22783dec1d45e2ad453815c"
+    }
+  }
+}

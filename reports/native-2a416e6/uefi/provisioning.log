@@ -1,0 +1,37 @@
+D:\Projects\QNX> cmd.exe /d /c "call D:\QNX\QNX800\qnxsdp-env.bat >nul && qcc --version"
+Toolchain:  gcc	Version:  12.2.0	
+
+exit=0
+D:\Projects\QNX> cmd.exe /d /c "call D:\QNX\QNX800\qnxsdp-env.bat >nul && qcc -Vgcc_ntox86_64 -std=c11 -D_QNX_SOURCE -Wall -Wextra -Werror -o D:\QNX-M1-setup\native-2a416e6\pd-status m1/status.c"
+exit=0
+D:\Projects\QNX> ssh-keygen -q -t ed25519 -N "" -C policydiff-native-2a416e6 -f D:\QNX-M1-setup\native-2a416e6\pd-native-client
+exit=0
+D:\Projects\QNX> D:\VirtualBox\VBoxManage.exe modifyvm pd-baseline-2a416e6 --nic1=nat --nat-pf1=pd-ssh,tcp,127.0.0.1,2221,,22
+VBoxManage.exe: error: Could not find a registered machine named 'pd-baseline-2a416e6'
+VBoxManage.exe: error: Details: code VBOX_E_OBJECT_NOT_FOUND (0x80bb0001), component VirtualBoxWrap, interface IVirtualBox, callee IUnknown
+VBoxManage.exe: error: Context: "FindMachine(Bstr(a->argv[0]).raw(), machine.asOutParam())" at line 894 of file VBoxManageModifyVM.cpp
+exit=1
+D:\Projects\QNX> cmd.exe /d /c "call D:\QNX\QNX800\qnxsdp-env.bat >nul && qcc --version"
+Toolchain:  gcc	Version:  12.2.0	
+
+exit=0
+D:\Projects\QNX> cmd.exe /d /c "call D:\QNX\QNX800\qnxsdp-env.bat >nul && qcc -Vgcc_ntox86_64 -std=c11 -D_QNX_SOURCE -Wall -Wextra -Werror -o D:\QNX-M1-setup\native-2a416e6\pd-status m1/status.c"
+exit=0
+D:\Projects\QNX> D:\VirtualBox\VBoxManage.exe modifyvm pd-baseline-2a416e6 --nic1=nat --nat-pf1=pd-ssh,tcp,127.0.0.1,2221,,22
+exit=0
+D:\Projects\QNX> ssh-keygen -lf D:\QNX-M1-setup\native-2a416e6\baseline\local\misc_files\ssh_host_ed25519_key.pub
+256 SHA256:NSZRea3EUJHt6VJ+kMJnU4lW1pExhIr3ys6Qn23iOmc no comment (ED25519)
+exit=0
+D:\Projects\QNX> D:\VirtualBox\VBoxManage.exe modifyvm pd-candidate-2a416e6 --nic1=nat --nat-pf1=pd-ssh,tcp,127.0.0.1,2222,,22
+exit=0
+D:\Projects\QNX> ssh-keygen -lf D:\QNX-M1-setup\native-2a416e6\candidate\local\misc_files\ssh_host_ed25519_key.pub
+256 SHA256:pIauCPngNSgOhIoddHzHpjmvOwmxiTaxPdVmbv6f4uU no comment (ED25519)
+exit=0
+D:\Projects\QNX> D:\VirtualBox\VBoxManage.exe startvm pd-baseline-2a416e6 --type headless
+Waiting for VM "pd-baseline-2a416e6" to power on...
+VM "pd-baseline-2a416e6" has been successfully started.
+exit=0
+D:\Projects\QNX> D:\VirtualBox\VBoxManage.exe startvm pd-candidate-2a416e6 --type headless
+Waiting for VM "pd-candidate-2a416e6" to power on...
+VM "pd-candidate-2a416e6" has been successfully started.
+exit=0

@@ -1,0 +1,36 @@
+D:\QNX-M1-setup\native-2a416e6\default\candidate> cmd.exe /d /c "call D:\QNX\QNX800\qnxsdp-env.bat >nul && mkqnximage --type=vbox --arch=x86_64 --hostname=pd-candidate-2a416e6-default --cpu=2 --ram=1024M --macaddr=08:00:27:2a:41:62 --secpol=secure --policy=D:/Projects/QNX/policies/candidate_full.policy --ssh-ident=D:/QNX-M1-setup/native-2a416e6/default/pd-native-client.pub --sshd-pregen=yes --noprompt --build"
+Options changed
+Compiling policy
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Create
+Target type: vbox
+Architecture: x86_64
+Security: secure
+Repositories:
+    
+    D:/QNX/QNX800/target/qnx
+
+Options with non-default values:
+
+--policy='D:/Projects/QNX/policies/candidate_full.policy'
+--ram='1024M'
+--secpol='secure'
+
+For full list of options, run "mkqnximage --options"
+exit=0

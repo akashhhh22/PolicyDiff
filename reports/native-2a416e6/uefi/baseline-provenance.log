@@ -1,0 +1,65 @@
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+kex_exchange_identification: read: Connection reset
+Connection reset by 127.0.0.1 port 2221
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+banner exchange: Connection to UNKNOWN port -1: Connection refused
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+banner exchange: Connection to UNKNOWN port -1: Connection refused
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+banner exchange: Connection to UNKNOWN port -1: Connection refused
+exit=255

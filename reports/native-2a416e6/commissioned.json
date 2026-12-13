@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "guest_uname": "QNX pd-baseline-2a416e6-default 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+    "boot_id": "30c313594bc81d62ecab8486afd2188a",
+    "expected_active_policy_id": "0x9dd65681",
+    "policy_sha256": "7efd057903b197a1c696e96797672818ad7b1d35b8ac9f5a5c29cde36c970386",
+    "fixture_sha256": "1d5c4bfa2c64cdc1e329a2312ab118162585733c8de916dd2787160832997a07"
+  },
+  "candidate": {
+    "guest_uname": "QNX pd-candidate-2a416e6-default 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+    "boot_id": "960f79b7c204a495723a7c44168ae985",
+    "expected_active_policy_id": "0xa9ccb201",
+    "policy_sha256": "b6820a68ce0e344303b89415d4ed75ba9bd5ab6b37b238c1b3db1e133e8bc85c",
+    "fixture_sha256": "1d5c4bfa2c64cdc1e329a2312ab118162585733c8de916dd2787160832997a07"
+  }
+}

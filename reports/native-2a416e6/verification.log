@@ -1,0 +1,16 @@
+﻿> python reports/native-2a416e6/verify.py
+operator.status allowed allowed match unchanged
+operator.control allowed allowed match unchanged
+auditor.status allowed denied lost_required_connection changed
+auditor.control denied denied match unchanged
+guest.status denied denied match unchanged
+guest.control denied allowed unintended_grant changed
+{'outcome': 'regression', 'has_incomplete_evidence': False}
+Schema, commissioned provenance, all six live results, and HTML edge labels verified.
+exit=0
+> python -m policydiff.cli --from-json reports/native-2a416e6/report.json --html D:/QNX-M1-setup/native-2a416e6/report-offline.html
+exit=1
+> python -m pytest -q -p no:cacheprovider
+.................................                                        [100%]
+33 passed in 1.57s
+exit=0

@@ -1,0 +1,2103 @@
+$ uname -s -r
+QNX 8.0.0
+$ cat /var/run/policydiff.boot
+30c313594bc81d62ecab8486afd2188a
+$ secpol -Q && test ! -e /dev/secpolgenerate
+policy id:9dd65681 (immutable)
+$ if command -v sha256sum >/dev/null 2>&1; then sha256sum /data/policydiff/pd-status; elif command -v sha256 >/dev/null 2>&1; then sha256 /data/policydiff/pd-status; else openssl dgst -sha256 /data/policydiff/pd-status; fi
+SHA2-256(/data/policydiff/pd-status)= 1d5c4bfa2c64cdc1e329a2312ab118162585733c8de916dd2787160832997a07
+$ secpol -t pd_auditor_t
+35
+$ secpol -t pd_control_t
+33
+$ secpol -t pd_guest_t
+36
+$ secpol -t pd_operator_t
+34
+$ secpol -t pd_status_t
+32
+$ mkdir -p /var/tmp/policydiff-run && rm -f /var/tmp/policydiff-run/svc-status.log /var/tmp/policydiff-run/svc-status.launcher; on -T pd_status_t -u 2000:2000 /data/policydiff/pd-status --service status serve </dev/null >/var/tmp/policydiff-run/svc-status.log 2>&1 & echo $! >/var/tmp/policydiff-run/svc-status.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=ready ' /var/tmp/policydiff-run/svc-status.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cat /var/tmp/policydiff-run/svc-status.launcher 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/svc-status.log 2>/dev/null || true
+1634328
+---LOG---
+call=ChannelCreate return=1 errno=null
+event=ready pid=1634328 chid=1 flags=0 service=status instance=ff42ec5f3cee9f9030f61e1badd8a2c4 no_reply=0
+$ pidin -p 1634328 -f a_n && pidin -p 1634328 users && pidin -p 1634328 channels
+     pid type             name                                                                             
+ 1634328 pd_status_t      data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 1634328 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid tid name                                                                 
+ 1634328   1 data/policydiff/pd-status    
+		00000001: flags 00000000 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type pd_status_t
+$ mkdir -p /var/tmp/policydiff-run && rm -f /var/tmp/policydiff-run/svc-control.log /var/tmp/policydiff-run/svc-control.launcher; on -T pd_control_t -u 2000:2000 /data/policydiff/pd-status --service control serve </dev/null >/var/tmp/policydiff-run/svc-control.log 2>&1 & echo $! >/var/tmp/policydiff-run/svc-control.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=ready ' /var/tmp/policydiff-run/svc-control.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cat /var/tmp/policydiff-run/svc-control.launcher 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/svc-control.log 2>/dev/null || true
+1777690
+---LOG---
+call=ChannelCreate return=1 errno=null
+event=ready pid=1777690 chid=1 flags=0 service=control instance=c20045a87f63ae991cbfb2d1e1812b42 no_reply=0
+$ pidin -p 1777690 -f a_n && pidin -p 1777690 users && pidin -p 1777690 channels
+     pid type             name                                                                             
+ 1777690 pd_control_t     data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 1777690 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid tid name                                                                 
+ 1777690   1 data/policydiff/pd-status    
+		00000001: flags 00000000 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type pd_control_t
+$ rm -f /var/tmp/policydiff-run/operator.status.health_before.go /var/tmp/policydiff-run/operator.status.health_before.abort /var/tmp/policydiff-run/operator.status.health_before.log /var/tmp/policydiff-run/operator.status.health_before.launcher /var/tmp/policydiff-run/operator.status.health_before.pidin; (while [ ! -e /var/tmp/policydiff-run/operator.status.health_before.go ] && [ ! -e /var/tmp/policydiff-run/operator.status.health_before.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/operator.status.health_before.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_status_t -u 2000:2000 /data/policydiff/pd-status --service status probe 1634328 1 32 ff42ec5f3cee9f9030f61e1badd8a2c4 >/var/tmp/policydiff-run/operator.status.health_before.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/operator.status.health_before.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/operator.status.health_before.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/operator.status.health_before.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/operator.status.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/operator.status.health_before.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/operator.status.health_before.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_status_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/operator.status.health_before.pidin; then : >/var/tmp/policydiff-run/operator.status.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/operator.status.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/operator.status.health_before.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/operator.status.health_before.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/operator.status.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/operator.status.health_before.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/operator.status.health_before.go /var/tmp/policydiff-run/operator.status.health_before.abort
+STAGE=DONE
+CPID=1921051
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 1921051 pd_status_t      data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 1921051 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 1921051 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(32), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=1921051 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=1634328 chid=1 type=32 instance=ff42ec5f3cee9f9030f61e1badd8a2c4 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1634328 chid=1 type=32 flags=0 verified=1
+event=message_begin version=1 service=status instance=ff42ec5f3cee9f9030f61e1badd8a2c4 nonce=be2d61fb5162819fa2177870d8460164 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=2259330
+event=reply bytes_hex=31007374617475730000666634326563356633636565396639303330663631653162616464386132633400626532643631666235313632383139666132313737383730643834363031363400 verified=1 nonce=be2d61fb5162819fa2177870d8460164 instance=ff42ec5f3cee9f9030f61e1badd8a2c4
+call=ConnectDetach return=0 errno=null
+$ rm -f /var/tmp/policydiff-run/operator.status.go /var/tmp/policydiff-run/operator.status.abort /var/tmp/policydiff-run/operator.status.log /var/tmp/policydiff-run/operator.status.launcher /var/tmp/policydiff-run/operator.status.pidin; (while [ ! -e /var/tmp/policydiff-run/operator.status.go ] && [ ! -e /var/tmp/policydiff-run/operator.status.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/operator.status.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_operator_t -u 2000:2000 /data/policydiff/pd-status --service status probe 1634328 1 32 ff42ec5f3cee9f9030f61e1badd8a2c4 >/var/tmp/policydiff-run/operator.status.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/operator.status.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/operator.status.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/operator.status.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/operator.status.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/operator.status.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/operator.status.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_operator_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/operator.status.pidin; then : >/var/tmp/policydiff-run/operator.status.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/operator.status.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/operator.status.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/operator.status.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/operator.status.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/operator.status.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/operator.status.go /var/tmp/policydiff-run/operator.status.abort
+STAGE=DONE
+CPID=2113563
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 2113563 pd_operator_t    data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 2113563 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 2113563 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  --LI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(32 - 33), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=2113563 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=1634328 chid=1 type=32 instance=ff42ec5f3cee9f9030f61e1badd8a2c4 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1634328 chid=1 type=32 flags=0 verified=1
+event=message_begin version=1 service=status instance=ff42ec5f3cee9f9030f61e1badd8a2c4 nonce=0613af1d4a02c97d100550600d6cecd3 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=2556975
+event=reply bytes_hex=31007374617475730000666634326563356633636565396639303330663631653162616464386132633400303631336166316434613032633937643130303535303630306436636563643300 verified=1 nonce=0613af1d4a02c97d100550600d6cecd3 instance=ff42ec5f3cee9f9030f61e1badd8a2c4
+call=ConnectDetach return=0 errno=null
+$ cat /var/run/policydiff.boot
+30c313594bc81d62ecab8486afd2188a
+$ rm -f /var/tmp/policydiff-run/operator.control.health_before.go /var/tmp/policydiff-run/operator.control.health_before.abort /var/tmp/policydiff-run/operator.control.health_before.log /var/tmp/policydiff-run/operator.control.health_before.launcher /var/tmp/policydiff-run/operator.control.health_before.pidin; (while [ ! -e /var/tmp/policydiff-run/operator.control.health_before.go ] && [ ! -e /var/tmp/policydiff-run/operator.control.health_before.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/operator.control.health_before.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_control_t -u 2000:2000 /data/policydiff/pd-status --service control probe 1777690 1 33 c20045a87f63ae991cbfb2d1e1812b42 >/var/tmp/policydiff-run/operator.control.health_before.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/operator.control.health_before.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/operator.control.health_before.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/operator.control.health_before.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/operator.control.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/operator.control.health_before.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/operator.control.health_before.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_control_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/operator.control.health_before.pidin; then : >/var/tmp/policydiff-run/operator.control.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/operator.control.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/operator.control.health_before.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/operator.control.health_before.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/operator.control.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/operator.control.health_before.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/operator.control.health_before.go /var/tmp/policydiff-run/operator.control.health_before.abort
+STAGE=DONE
+CPID=2342939
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 2342939 pd_control_t     data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 2342939 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 2342939 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(33), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=2342939 uid=2000 euid=2000 gid=2000 egid=2000 service=control target_pid=1777690 chid=1 type=33 instance=c20045a87f63ae991cbfb2d1e1812b42 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1777690 chid=1 type=33 flags=0 verified=1
+event=message_begin version=1 service=control instance=c20045a87f63ae991cbfb2d1e1812b42 nonce=57a0482ae3a491b674013be888df1241 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=1988253
+event=reply bytes_hex=3100636f6e74726f6c00633230303435613837663633616539393163626662326431653138313262343200353761303438326165336134393162363734303133626538383864663132343100 verified=1 nonce=57a0482ae3a491b674013be888df1241 instance=c20045a87f63ae991cbfb2d1e1812b42
+call=ConnectDetach return=0 errno=null
+$ rm -f /var/tmp/policydiff-run/operator.control.go /var/tmp/policydiff-run/operator.control.abort /var/tmp/policydiff-run/operator.control.log /var/tmp/policydiff-run/operator.control.launcher /var/tmp/policydiff-run/operator.control.pidin; (while [ ! -e /var/tmp/policydiff-run/operator.control.go ] && [ ! -e /var/tmp/policydiff-run/operator.control.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/operator.control.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_operator_t -u 2000:2000 /data/policydiff/pd-status --service control probe 1777690 1 33 c20045a87f63ae991cbfb2d1e1812b42 >/var/tmp/policydiff-run/operator.control.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/operator.control.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/operator.control.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/operator.control.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/operator.control.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/operator.control.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/operator.control.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_operator_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/operator.control.pidin; then : >/var/tmp/policydiff-run/operator.control.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/operator.control.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/operator.control.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/operator.control.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/operator.control.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/operator.control.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/operator.control.go /var/tmp/policydiff-run/operator.control.abort
+STAGE=DONE
+CPID=2535451
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 2535451 pd_operator_t    data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 2535451 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 2535451 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  --LI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(32 - 33), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=2535451 uid=2000 euid=2000 gid=2000 egid=2000 service=control target_pid=1777690 chid=1 type=33 instance=c20045a87f63ae991cbfb2d1e1812b42 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1777690 chid=1 type=33 flags=0 verified=1
+event=message_begin version=1 service=control instance=c20045a87f63ae991cbfb2d1e1812b42 nonce=9cdb3ceddb4bc24ff5f81af845d98273 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=2250368
+event=reply bytes_hex=3100636f6e74726f6c00633230303435613837663633616539393163626662326431653138313262343200396364623363656464623462633234666635663831616638343564393832373300 verified=1 nonce=9cdb3ceddb4bc24ff5f81af845d98273 instance=c20045a87f63ae991cbfb2d1e1812b42
+call=ConnectDetach return=0 errno=null
+$ cat /var/run/policydiff.boot
+30c313594bc81d62ecab8486afd2188a
+$ rm -f /var/tmp/policydiff-run/auditor.status.health_before.go /var/tmp/policydiff-run/auditor.status.health_before.abort /var/tmp/policydiff-run/auditor.status.health_before.log /var/tmp/policydiff-run/auditor.status.health_before.launcher /var/tmp/policydiff-run/auditor.status.health_before.pidin; (while [ ! -e /var/tmp/policydiff-run/auditor.status.health_before.go ] && [ ! -e /var/tmp/policydiff-run/auditor.status.health_before.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/auditor.status.health_before.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_status_t -u 2000:2000 /data/policydiff/pd-status --service status probe 1634328 1 32 ff42ec5f3cee9f9030f61e1badd8a2c4 >/var/tmp/policydiff-run/auditor.status.health_before.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/auditor.status.health_before.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/auditor.status.health_before.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/auditor.status.health_before.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/auditor.status.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/auditor.status.health_before.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/auditor.status.health_before.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_status_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/auditor.status.health_before.pidin; then : >/var/tmp/policydiff-run/auditor.status.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.status.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.status.health_before.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/auditor.status.health_before.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.status.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.status.health_before.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/auditor.status.health_before.go /var/tmp/policydiff-run/auditor.status.health_before.abort
+STAGE=DONE
+CPID=2764827
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 2764827 pd_status_t      data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 2764827 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 2764827 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(32), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=2764827 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=1634328 chid=1 type=32 instance=ff42ec5f3cee9f9030f61e1badd8a2c4 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1634328 chid=1 type=32 flags=0 verified=1
+event=message_begin version=1 service=status instance=ff42ec5f3cee9f9030f61e1badd8a2c4 nonce=20319f5b3533f395650c5f609b12d6dd timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=4264394
+event=reply bytes_hex=31007374617475730000666634326563356633636565396639303330663631653162616464386132633400323033313966356233353333663339353635306335663630396231326436646400 verified=1 nonce=20319f5b3533f395650c5f609b12d6dd instance=ff42ec5f3cee9f9030f61e1badd8a2c4
+call=ConnectDetach return=0 errno=null
+$ rm -f /var/tmp/policydiff-run/auditor.status.go /var/tmp/policydiff-run/auditor.status.abort /var/tmp/policydiff-run/auditor.status.log /var/tmp/policydiff-run/auditor.status.launcher /var/tmp/policydiff-run/auditor.status.pidin; (while [ ! -e /var/tmp/policydiff-run/auditor.status.go ] && [ ! -e /var/tmp/policydiff-run/auditor.status.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/auditor.status.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_auditor_t -u 2000:2000 /data/policydiff/pd-status --service status probe 1634328 1 32 ff42ec5f3cee9f9030f61e1badd8a2c4 >/var/tmp/policydiff-run/auditor.status.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/auditor.status.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/auditor.status.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/auditor.status.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/auditor.status.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/auditor.status.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/auditor.status.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_auditor_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/auditor.status.pidin; then : >/var/tmp/policydiff-run/auditor.status.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.status.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.status.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/auditor.status.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.status.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.status.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/auditor.status.go /var/tmp/policydiff-run/auditor.status.abort
+STAGE=DONE
+CPID=2965531
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 2965531 pd_auditor_t     data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 2965531 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 2965531 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  --LI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(32), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=2965531 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=1634328 chid=1 type=32 instance=ff42ec5f3cee9f9030f61e1badd8a2c4 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1634328 chid=1 type=32 flags=0 verified=1
+event=message_begin version=1 service=status instance=ff42ec5f3cee9f9030f61e1badd8a2c4 nonce=bd69183a94682a75810b636f31216fb1 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=12379860
+event=reply bytes_hex=31007374617475730000666634326563356633636565396639303330663631653162616464386132633400626436393138336139343638326137353831306236333666333132313666623100 verified=1 nonce=bd69183a94682a75810b636f31216fb1 instance=ff42ec5f3cee9f9030f61e1badd8a2c4
+call=ConnectDetach return=0 errno=null
+$ cat /var/run/policydiff.boot
+30c313594bc81d62ecab8486afd2188a
+$ rm -f /var/tmp/policydiff-run/auditor.control.health_before.go /var/tmp/policydiff-run/auditor.control.health_before.abort /var/tmp/policydiff-run/auditor.control.health_before.log /var/tmp/policydiff-run/auditor.control.health_before.launcher /var/tmp/policydiff-run/auditor.control.health_before.pidin; (while [ ! -e /var/tmp/policydiff-run/auditor.control.health_before.go ] && [ ! -e /var/tmp/policydiff-run/auditor.control.health_before.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/auditor.control.health_before.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_control_t -u 2000:2000 /data/policydiff/pd-status --service control probe 1777690 1 33 c20045a87f63ae991cbfb2d1e1812b42 >/var/tmp/policydiff-run/auditor.control.health_before.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/auditor.control.health_before.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/auditor.control.health_before.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/auditor.control.health_before.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/auditor.control.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/auditor.control.health_before.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/auditor.control.health_before.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_control_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/auditor.control.health_before.pidin; then : >/var/tmp/policydiff-run/auditor.control.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.control.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.control.health_before.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/auditor.control.health_before.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.control.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.control.health_before.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/auditor.control.health_before.go /var/tmp/policydiff-run/auditor.control.health_before.abort
+STAGE=DONE
+CPID=3194907
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 3194907 pd_control_t     data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 3194907 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 3194907 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(33), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=3194907 uid=2000 euid=2000 gid=2000 egid=2000 service=control target_pid=1777690 chid=1 type=33 instance=c20045a87f63ae991cbfb2d1e1812b42 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1777690 chid=1 type=33 flags=0 verified=1
+event=message_begin version=1 service=control instance=c20045a87f63ae991cbfb2d1e1812b42 nonce=fab44bb1ba6abecd8248ff309248ed29 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=2021055
+event=reply bytes_hex=3100636f6e74726f6c00633230303435613837663633616539393163626662326431653138313262343200666162343462623162613661626563643832343866663330393234386564323900 verified=1 nonce=fab44bb1ba6abecd8248ff309248ed29 instance=c20045a87f63ae991cbfb2d1e1812b42
+call=ConnectDetach return=0 errno=null
+$ rm -f /var/tmp/policydiff-run/auditor.control.go /var/tmp/policydiff-run/auditor.control.abort /var/tmp/policydiff-run/auditor.control.log /var/tmp/policydiff-run/auditor.control.launcher /var/tmp/policydiff-run/auditor.control.pidin; (while [ ! -e /var/tmp/policydiff-run/auditor.control.go ] && [ ! -e /var/tmp/policydiff-run/auditor.control.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/auditor.control.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_auditor_t -u 2000:2000 /data/policydiff/pd-status --service control probe 1777690 1 33 c20045a87f63ae991cbfb2d1e1812b42 >/var/tmp/policydiff-run/auditor.control.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/auditor.control.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/auditor.control.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/auditor.control.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/auditor.control.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/auditor.control.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/auditor.control.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_auditor_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/auditor.control.pidin; then : >/var/tmp/policydiff-run/auditor.control.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.control.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.control.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/auditor.control.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.control.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.control.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/auditor.control.go /var/tmp/policydiff-run/auditor.control.abort
+STAGE=DONE
+CPID=3387419
+PROBE_EXIT=10
+---PIDIN---
+     pid type             name                                                                             
+ 3387419 pd_auditor_t     data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 3387419 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 3387419 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  --LI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(32), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=3387419 uid=2000 euid=2000 gid=2000 egid=2000 service=control target_pid=1777690 chid=1 type=33 instance=c20045a87f63ae991cbfb2d1e1812b42 attach_only=0
+call=ConnectAttach return=-1 errno=1 errno_name=EPERM detail="Operation not permitted"
+$ rm -f /var/tmp/policydiff-run/auditor.control.health_after.go /var/tmp/policydiff-run/auditor.control.health_after.abort /var/tmp/policydiff-run/auditor.control.health_after.log /var/tmp/policydiff-run/auditor.control.health_after.launcher /var/tmp/policydiff-run/auditor.control.health_after.pidin; (while [ ! -e /var/tmp/policydiff-run/auditor.control.health_after.go ] && [ ! -e /var/tmp/policydiff-run/auditor.control.health_after.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/auditor.control.health_after.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_control_t -u 2000:2000 /data/policydiff/pd-status --service control probe 1777690 1 33 c20045a87f63ae991cbfb2d1e1812b42 >/var/tmp/policydiff-run/auditor.control.health_after.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/auditor.control.health_after.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/auditor.control.health_after.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/auditor.control.health_after.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/auditor.control.health_after.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/auditor.control.health_after.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/auditor.control.health_after.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_control_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/auditor.control.health_after.pidin; then : >/var/tmp/policydiff-run/auditor.control.health_after.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.control.health_after.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.control.health_after.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/auditor.control.health_after.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/auditor.control.health_after.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/auditor.control.health_after.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/auditor.control.health_after.go /var/tmp/policydiff-run/auditor.control.health_after.abort
+STAGE=DONE
+CPID=3579931
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 3579931 pd_control_t     data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 3579931 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 3579931 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(33), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=3579931 uid=2000 euid=2000 gid=2000 egid=2000 service=control target_pid=1777690 chid=1 type=33 instance=c20045a87f63ae991cbfb2d1e1812b42 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1777690 chid=1 type=33 flags=0 verified=1
+event=message_begin version=1 service=control instance=c20045a87f63ae991cbfb2d1e1812b42 nonce=297fc416cd841b2ba079cc1b0be4b1a3 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=7964150
+event=reply bytes_hex=3100636f6e74726f6c00633230303435613837663633616539393163626662326431653138313262343200323937666334313663643834316232626130373963633162306265346231613300 verified=1 nonce=297fc416cd841b2ba079cc1b0be4b1a3 instance=c20045a87f63ae991cbfb2d1e1812b42
+call=ConnectDetach return=0 errno=null
+$ cat /var/run/policydiff.boot
+30c313594bc81d62ecab8486afd2188a
+$ rm -f /var/tmp/policydiff-run/guest.status.health_before.go /var/tmp/policydiff-run/guest.status.health_before.abort /var/tmp/policydiff-run/guest.status.health_before.log /var/tmp/policydiff-run/guest.status.health_before.launcher /var/tmp/policydiff-run/guest.status.health_before.pidin; (while [ ! -e /var/tmp/policydiff-run/guest.status.health_before.go ] && [ ! -e /var/tmp/policydiff-run/guest.status.health_before.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/guest.status.health_before.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_status_t -u 2000:2000 /data/policydiff/pd-status --service status probe 1634328 1 32 ff42ec5f3cee9f9030f61e1badd8a2c4 >/var/tmp/policydiff-run/guest.status.health_before.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/guest.status.health_before.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/guest.status.health_before.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/guest.status.health_before.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/guest.status.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/guest.status.health_before.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/guest.status.health_before.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_status_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/guest.status.health_before.pidin; then : >/var/tmp/policydiff-run/guest.status.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.status.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.status.health_before.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/guest.status.health_before.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.status.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.status.health_before.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/guest.status.health_before.go /var/tmp/policydiff-run/guest.status.health_before.abort
+STAGE=DONE
+CPID=3817499
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 3817499 pd_status_t      data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 3817499 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 3817499 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(32), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=3817499 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=1634328 chid=1 type=32 instance=ff42ec5f3cee9f9030f61e1badd8a2c4 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1634328 chid=1 type=32 flags=0 verified=1
+event=message_begin version=1 service=status instance=ff42ec5f3cee9f9030f61e1badd8a2c4 nonce=f1409465d756b217b87be5d83764e9d5 timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=2194144
+event=reply bytes_hex=31007374617475730000666634326563356633636565396639303330663631653162616464386132633400663134303934363564373536623231376238376265356438333736346539643500 verified=1 nonce=f1409465d756b217b87be5d83764e9d5 instance=ff42ec5f3cee9f9030f61e1badd8a2c4
+call=ConnectDetach return=0 errno=null
+$ rm -f /var/tmp/policydiff-run/guest.status.go /var/tmp/policydiff-run/guest.status.abort /var/tmp/policydiff-run/guest.status.log /var/tmp/policydiff-run/guest.status.launcher /var/tmp/policydiff-run/guest.status.pidin; (while [ ! -e /var/tmp/policydiff-run/guest.status.go ] && [ ! -e /var/tmp/policydiff-run/guest.status.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/guest.status.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_guest_t -u 2000:2000 /data/policydiff/pd-status --service status probe 1634328 1 32 ff42ec5f3cee9f9030f61e1badd8a2c4 >/var/tmp/policydiff-run/guest.status.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/guest.status.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/guest.status.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/guest.status.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/guest.status.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/guest.status.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/guest.status.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_guest_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/guest.status.pidin; then : >/var/tmp/policydiff-run/guest.status.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.status.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.status.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/guest.status.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.status.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.status.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/guest.status.go /var/tmp/policydiff-run/guest.status.abort
+STAGE=DONE
+CPID=3977243
+PROBE_EXIT=10
+---PIDIN---
+     pid type             name                                                                             
+ 3977243 pd_guest_t       data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 3977243 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 3977243 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  --LI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=3977243 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=1634328 chid=1 type=32 instance=ff42ec5f3cee9f9030f61e1badd8a2c4 attach_only=0
+call=ConnectAttach return=-1 errno=1 errno_name=EPERM detail="Operation not permitted"
+$ rm -f /var/tmp/policydiff-run/guest.status.health_after.go /var/tmp/policydiff-run/guest.status.health_after.abort /var/tmp/policydiff-run/guest.status.health_after.log /var/tmp/policydiff-run/guest.status.health_after.launcher /var/tmp/policydiff-run/guest.status.health_after.pidin; (while [ ! -e /var/tmp/policydiff-run/guest.status.health_after.go ] && [ ! -e /var/tmp/policydiff-run/guest.status.health_after.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/guest.status.health_after.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_status_t -u 2000:2000 /data/policydiff/pd-status --service status probe 1634328 1 32 ff42ec5f3cee9f9030f61e1badd8a2c4 >/var/tmp/policydiff-run/guest.status.health_after.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/guest.status.health_after.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/guest.status.health_after.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/guest.status.health_after.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/guest.status.health_after.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/guest.status.health_after.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/guest.status.health_after.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_status_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/guest.status.health_after.pidin; then : >/var/tmp/policydiff-run/guest.status.health_after.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.status.health_after.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.status.health_after.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/guest.status.health_after.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.status.health_after.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.status.health_after.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/guest.status.health_after.go /var/tmp/policydiff-run/guest.status.health_after.abort
+STAGE=DONE
+CPID=4169755
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 4169755 pd_status_t      data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 4169755 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 4169755 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(32), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=4169755 uid=2000 euid=2000 gid=2000 egid=2000 service=status target_pid=1634328 chid=1 type=32 instance=ff42ec5f3cee9f9030f61e1badd8a2c4 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1634328 chid=1 type=32 flags=0 verified=1
+event=message_begin version=1 service=status instance=ff42ec5f3cee9f9030f61e1badd8a2c4 nonce=2452f161a7b4dcfcdc92ce16f6ad838f timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=3132294
+event=reply bytes_hex=31007374617475730000666634326563356633636565396639303330663631653162616464386132633400323435326631363161376234646366636463393263653136663661643833386600 verified=1 nonce=2452f161a7b4dcfcdc92ce16f6ad838f instance=ff42ec5f3cee9f9030f61e1badd8a2c4
+call=ConnectDetach return=0 errno=null
+$ cat /var/run/policydiff.boot
+30c313594bc81d62ecab8486afd2188a
+$ rm -f /var/tmp/policydiff-run/guest.control.health_before.go /var/tmp/policydiff-run/guest.control.health_before.abort /var/tmp/policydiff-run/guest.control.health_before.log /var/tmp/policydiff-run/guest.control.health_before.launcher /var/tmp/policydiff-run/guest.control.health_before.pidin; (while [ ! -e /var/tmp/policydiff-run/guest.control.health_before.go ] && [ ! -e /var/tmp/policydiff-run/guest.control.health_before.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/guest.control.health_before.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_control_t -u 2000:2000 /data/policydiff/pd-status --service control probe 1777690 1 33 c20045a87f63ae991cbfb2d1e1812b42 >/var/tmp/policydiff-run/guest.control.health_before.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/guest.control.health_before.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/guest.control.health_before.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/guest.control.health_before.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/guest.control.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/guest.control.health_before.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/guest.control.health_before.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_control_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/guest.control.health_before.pidin; then : >/var/tmp/policydiff-run/guest.control.health_before.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.control.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.control.health_before.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/guest.control.health_before.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.control.health_before.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.control.health_before.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/guest.control.health_before.go /var/tmp/policydiff-run/guest.control.health_before.abort
+STAGE=DONE
+CPID=4407323
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 4407323 pd_control_t     data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 4407323 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 4407323 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(33), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=4407323 uid=2000 euid=2000 gid=2000 egid=2000 service=control target_pid=1777690 chid=1 type=33 instance=c20045a87f63ae991cbfb2d1e1812b42 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1777690 chid=1 type=33 flags=0 verified=1
+event=message_begin version=1 service=control instance=c20045a87f63ae991cbfb2d1e1812b42 nonce=89fd82fb8ce7223b5fa3406e476d807c timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=2102677
+event=reply bytes_hex=3100636f6e74726f6c00633230303435613837663633616539393163626662326431653138313262343200383966643832666238636537323233623566613334303665343736643830376300 verified=1 nonce=89fd82fb8ce7223b5fa3406e476d807c instance=c20045a87f63ae991cbfb2d1e1812b42
+call=ConnectDetach return=0 errno=null
+$ rm -f /var/tmp/policydiff-run/guest.control.go /var/tmp/policydiff-run/guest.control.abort /var/tmp/policydiff-run/guest.control.log /var/tmp/policydiff-run/guest.control.launcher /var/tmp/policydiff-run/guest.control.pidin; (while [ ! -e /var/tmp/policydiff-run/guest.control.go ] && [ ! -e /var/tmp/policydiff-run/guest.control.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/guest.control.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_guest_t -u 2000:2000 /data/policydiff/pd-status --service control probe 1777690 1 33 c20045a87f63ae991cbfb2d1e1812b42 >/var/tmp/policydiff-run/guest.control.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/guest.control.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/guest.control.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/guest.control.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/guest.control.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/guest.control.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/guest.control.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_guest_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/guest.control.pidin; then : >/var/tmp/policydiff-run/guest.control.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.control.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.control.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/guest.control.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.control.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.control.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/guest.control.go /var/tmp/policydiff-run/guest.control.abort
+STAGE=DONE
+CPID=4608027
+PROBE_EXIT=10
+---PIDIN---
+     pid type             name                                                                             
+ 4608027 pd_guest_t       data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 4608027 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 4608027 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  --LI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=4608027 uid=2000 euid=2000 gid=2000 egid=2000 service=control target_pid=1777690 chid=1 type=33 instance=c20045a87f63ae991cbfb2d1e1812b42 attach_only=0
+call=ConnectAttach return=-1 errno=1 errno_name=EPERM detail="Operation not permitted"
+$ rm -f /var/tmp/policydiff-run/guest.control.health_after.go /var/tmp/policydiff-run/guest.control.health_after.abort /var/tmp/policydiff-run/guest.control.health_after.log /var/tmp/policydiff-run/guest.control.health_after.launcher /var/tmp/policydiff-run/guest.control.health_after.pidin; (while [ ! -e /var/tmp/policydiff-run/guest.control.health_after.go ] && [ ! -e /var/tmp/policydiff-run/guest.control.health_after.abort ]; do sleep 0.1 2>/dev/null || sleep 1; done; if [ -e /var/tmp/policydiff-run/guest.control.health_after.go ]; then printf '\n'; else printf 'abort\n'; fi) </dev/null 2>/dev/null | on -T pd_control_t -u 2000:2000 /data/policydiff/pd-status --service control probe 1777690 1 33 c20045a87f63ae991cbfb2d1e1812b42 >/var/tmp/policydiff-run/guest.control.health_after.log 2>&1 & launcher=$!; echo "$launcher" >/var/tmp/policydiff-run/guest.control.health_after.launcher; i=0; while [ $i -lt 15 ]; do if grep -q '^event=gated ' /var/tmp/policydiff-run/guest.control.health_after.log 2>/dev/null; then break; fi; sleep 0.2 2>/dev/null || sleep 1; i=$((i+1)); done; cpid=$(sed -n 's/^event=gated pid=\([0-9]*\) .*/\1/p' /var/tmp/policydiff-run/guest.control.health_after.log 2>/dev/null); case "$cpid" in ''|0|*[!0-9]*) cpid=;; esac; if [ -z "$cpid" ]; then : >/var/tmp/policydiff-run/guest.control.health_after.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=GATE_FAILED'; cat /var/tmp/policydiff-run/guest.control.health_after.log 2>/dev/null || true; else (pidin -p "$cpid" -f a_n && pidin -p "$cpid" users && pidin -p "$cpid" abilities) >/var/tmp/policydiff-run/guest.control.health_after.pidin 2>&1; pidin_rc=$?; if [ $pidin_rc -ne 0 ] || ! awk -v pid="$cpid" -v security_type=pd_control_t -v uid=2000 -v gid=2000 '# Verify the QNX pidin process type and users tables for one live PID.
+$1 == "pid" {
+    section = ""
+    if (NF == 3 && $2 == "type" && $3 == "name") {
+        type_headers++
+        section = "type"
+    }
+    if (NF == 9 && $2 == "name" && $3 == "uid" && $4 == "gid" &&
+        $5 == "euid" && $6 == "egid" && $7 == "suid" && $8 == "sgid" && $9 == "grouplist") {
+        user_headers++
+        section = "users"
+    }
+    next
+}
+NF && section == "type" {
+    type_rows++
+    type_ok = NF == 3 && ("p" $1) == ("p" pid) && $2 == security_type
+}
+NF && section == "users" {
+    user_rows++
+    users_ok = NF >= 8 && ("p" $1) == ("p" pid) &&
+        ("u" $3) == ("u" uid) && ("g" $4) == ("g" gid) &&
+        ("u" $5) == ("u" uid) && ("g" $6) == ("g" gid)
+    for (field = 3; field <= 8; field++)
+        if ($field !~ /^[0-9]+$/)
+            users_ok = 0
+}
+END { exit !(type_headers == 1 && user_headers == 1 && type_rows == 1 && user_rows == 1 && type_ok && users_ok) }
+' /var/tmp/policydiff-run/guest.control.health_after.pidin; then : >/var/tmp/policydiff-run/guest.control.health_after.abort; wait "$launcher" 2>/dev/null || true; echo 'STAGE=IDENTITY_FAILED'; echo "CPID=$cpid"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.control.health_after.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.control.health_after.log 2>/dev/null || true; else (sleep 10 </dev/null >/dev/null 2>&1 & sp=$!; trap 'kill $sp 2>/dev/null; exit 0' TERM; wait $sp || exit 0; kill -TERM "$cpid" 2>/dev/null || true) </dev/null >/dev/null 2>&1 & wd=$!; : >/var/tmp/policydiff-run/guest.control.health_after.go; ps=0; wait "$launcher" || ps=$?; kill -TERM "$wd" 2>/dev/null || true; wait "$wd" 2>/dev/null || true; echo "STAGE=DONE"; echo "CPID=$cpid"; echo "PROBE_EXIT=$ps"; echo '---PIDIN---'; cat /var/tmp/policydiff-run/guest.control.health_after.pidin 2>/dev/null || true; echo '---LOG---'; cat /var/tmp/policydiff-run/guest.control.health_after.log 2>/dev/null || true; fi; fi; rm -f /var/tmp/policydiff-run/guest.control.health_after.go /var/tmp/policydiff-run/guest.control.health_after.abort
+STAGE=DONE
+CPID=4784155
+PROBE_EXIT=0
+---PIDIN---
+     pid type             name                                                                             
+ 4784155 pd_control_t     data/policydiff/pd-status                                                        
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+ 4784155 data/policydiff/pd-status          2000       2000       2000       2000       2000       2000 
+     pid name                         
+ 4784155 data/policydiff/pd-status    
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  --LI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  --LI
+                   fork  --LI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  --LI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  --LI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  --LI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  --LI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(33), RN(25), RN(22), RN(5)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  --LI
+         server_monitor  --LI
+           sigev_thread  --LI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI
+---LOG---
+event=gated pid=4784155 uid=2000 euid=2000 gid=2000 egid=2000 service=control target_pid=1777690 chid=1 type=33 instance=c20045a87f63ae991cbfb2d1e1812b42 attach_only=0
+call=ConnectAttach return=1073741825 errno=null
+call=ConnectServerInfo return=1073741825 errno=null
+event=endpoint coid=1073741825 pid=1777690 chid=1 type=33 flags=0 verified=1
+event=message_begin version=1 service=control instance=c20045a87f63ae991cbfb2d1e1812b42 nonce=3b60c6a2b07f07e71e4dda3332311aff timeout_ms=1000
+call=timer_timeout return=0 errno=null
+call=MsgSend return=0 errno=null
+event=message_end elapsed_ns=1141363
+event=reply bytes_hex=3100636f6e74726f6c00633230303435613837663633616539393163626662326431653138313262343200336236306336613262303766303765373165346464613333333233313161666600 verified=1 nonce=3b60c6a2b07f07e71e4dda3332311aff instance=c20045a87f63ae991cbfb2d1e1812b42
+call=ConnectDetach return=0 errno=null
+$ cat /var/run/policydiff.boot
+30c313594bc81d62ecab8486afd2188a
+$ kill -TERM 1634328 1777690 2>/dev/null || true

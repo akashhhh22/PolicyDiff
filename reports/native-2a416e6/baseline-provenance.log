@@ -1,0 +1,148 @@
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+Connection timed out during banner exchange
+Connection to 127.0.0.1 port 2221 timed out
+exit=255
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "uname -s -r"
+QNX 8.0.0
+exit=0
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "mkdir -p /data/policydiff && chmod 0755 /data/policydiff"
+exit=0
+D:\Projects\QNX> scp -P 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr D:\QNX-M1-setup\native-2a416e6\default\pd-status root@127.0.0.1:/data/policydiff/pd-status
+exit=0
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "chmod 0755 /data/policydiff/pd-status && uname -a && pidin info && printf 'BOOT_ID=' && cat /var/run/policydiff.boot && printf '\n' && secpol -Q && test ! -e /dev/secpolgenerate && printf 'POLICY_GENERATOR=absent\n' && openssl dgst -sha256 /proc/boot/secpol.bin /data/policydiff/pd-status && command -v awk && secpol -t pd_status_t -f connect && secpol -t pd_control_t -f connect"
+QNX pd-baseline-2a416e6-default 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:858MB/1023MB BootTime:Dec 13 08:54:56 UTC 2026
+Processes: 8, Threads: 23
+Processor1: 10815026 AMD I86 F25M80S0 2295MHz FPU 
+Processor2: 10815026 AMD I86 F25M80S0 2295MHz FPU 
+BOOT_ID=30c313594bc81d62ecab8486afd2188a
+policy id:9dd65681 (immutable)
+POLICY_GENERATOR=absent
+SHA2-256(/proc/boot/secpol.bin)= 7efd057903b197a1c696e96797672818ad7b1d35b8ac9f5a5c29cde36c970386
+SHA2-256(/data/policydiff/pd-status)= 1d5c4bfa2c64cdc1e329a2312ab118162585733c8de916dd2787160832997a07
+/system/bin/awk
+-------------------------------------------------
+SECPOL_BLOB_PMR
+pd_status_t  crc:4cdcd443
+    CHANNEL_CONNECT allow root non-root subrange 5-5 (devb_t)
+    CHANNEL_CONNECT allow root non-root subrange 22-22 (pipe_t)
+    CHANNEL_CONNECT allow root non-root subrange 25-25 (random_t)
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-32 (pd_status_t)
+pd_operator_t  crc:5e3e9763
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-33 (pd_status_t,pd_control_t)
+pd_auditor_t  crc:59c87465
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-32 (pd_status_t)
+-------------------------------------------------
+SECPOL_BLOB_PMR
+pd_control_t  crc:7f28b893
+    CHANNEL_CONNECT allow root non-root subrange 5-5 (devb_t)
+    CHANNEL_CONNECT allow root non-root subrange 22-22 (pipe_t)
+    CHANNEL_CONNECT allow root non-root subrange 25-25 (random_t)
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 33-33 (pd_control_t)
+pd_operator_t  crc:5e3e9763
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-33 (pd_status_t,pd_control_t)
+exit=0
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "test -s /var/run/policydiff.boot && uname -s -r"
+QNX 8.0.0
+exit=0
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr root@127.0.0.1 "mkdir -p /data/policydiff && chmod 0755 /data/policydiff"
+exit=0
+D:\Projects\QNX> scp -P 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr D:\QNX-M1-setup\native-2a416e6\default\pd-status root@127.0.0.1:/data/policydiff/pd-status
+exit=0
+D:\Projects\QNX> ssh -p 2221 -i D:\QNX-M1-setup\native-2a416e6\default\pd-native-client -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts -o GlobalKnownHostsFile=none -o KnownHostsCommand=none -o VerifyHostKeyDNS=no -o MACs=hmac-sha2-256 -o Ciphers=aes128-ctr,aes256-ctr -v root@127.0.0.1 "chmod 0755 /data/policydiff/pd-status && uname -a && pidin info && printf 'BOOT_ID=' && cat /var/run/policydiff.boot && printf '\n' && secpol -Q && test ! -e /dev/secpolgenerate && printf 'POLICY_GENERATOR=absent\n' && openssl dgst -sha256 /proc/boot/secpol.bin /data/policydiff/pd-status && command -v awk && secpol -t pd_status_t -f connect && secpol -t pd_control_t -f connect"
+OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+debug1: Connecting to 127.0.0.1 [127.0.0.1] port 2221.
+debug1: fd 3 clearing O_NONBLOCK
+debug1: Connection established.
+debug1: identity file D:\\QNX-M1-setup\\native-2a416e6\\default\\pd-native-client type 3
+debug1: identity file D:\\QNX-M1-setup\\native-2a416e6\\default\\pd-native-client-cert type -1
+debug1: Local version string SSH-2.0-OpenSSH_for_Windows_9.5
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.4
+debug1: compat_banner: match: OpenSSH_10.4 pat OpenSSH* compat 0x04000000
+debug1: Authenticating to 127.0.0.1:2221 as 'root'
+debug1: SSH2_MSG_KEXINIT sent
+debug1: SSH2_MSG_KEXINIT received
+debug1: kex: algorithm: curve25519-sha256@libssh.org
+debug1: kex: host key algorithm: ssh-ed25519
+debug1: kex: server->client cipher: aes128-ctr MAC: hmac-sha2-256 compression: none
+debug1: kex: client->server cipher: aes128-ctr MAC: hmac-sha2-256 compression: none
+debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+debug1: SSH2_MSG_KEX_ECDH_REPLY received
+debug1: Server host key: ssh-ed25519 SHA256:04RuvUeA6qk8b3oscD4exRM4ouYOeoPz5nP6hpBEmBg
+debug1: Host '[127.0.0.1]:2221' is known and matches the ED25519 host key.
+debug1: Found key in D:/Projects/QNX/reports/native-2a416e6/guest_known_hosts:1
+debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+debug1: rekey out after 4294967296 blocks
+debug1: SSH2_MSG_NEWKEYS sent
+debug1: expecting SSH2_MSG_NEWKEYS
+debug1: ssh_packet_read_poll2: resetting read seqnr 3
+debug1: SSH2_MSG_NEWKEYS received
+debug1: rekey in after 4294967296 blocks
+debug1: get_agent_identities: ssh_get_authentication_socket: No such file or directory
+debug1: Will attempt key: D:\\QNX-M1-setup\\native-2a416e6\\default\\pd-native-client ED25519 SHA256:RjNCeBOFzjTyWR70aVvqaTn8nHlWdcfxYp82O1ZJeK8 explicit
+debug1: SSH2_MSG_EXT_INFO received
+debug1: kex_input_ext_info: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256,webauthn-sk-ecdsa-sha2-nistp256@openssh.com>
+debug1: kex_ext_info_check_ver: publickey-hostbound@openssh.com=<0>
+debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
+debug1: kex_input_ext_info: agent-forward (unrecognised)
+debug1: SSH2_MSG_SERVICE_ACCEPT received
+debug1: Authentications that can continue: publickey,keyboard-interactive
+debug1: Next authentication method: publickey
+debug1: Offering public key: D:\\QNX-M1-setup\\native-2a416e6\\default\\pd-native-client ED25519 SHA256:RjNCeBOFzjTyWR70aVvqaTn8nHlWdcfxYp82O1ZJeK8 explicit
+debug1: Server accepts key: D:\\QNX-M1-setup\\native-2a416e6\\default\\pd-native-client ED25519 SHA256:RjNCeBOFzjTyWR70aVvqaTn8nHlWdcfxYp82O1ZJeK8 explicit
+Authenticated to 127.0.0.1 ([127.0.0.1]:2221) using "publickey".
+debug1: channel 0: new session [client-session] (inactive timeout: 0)
+debug1: Requesting no-more-sessions@openssh.com
+debug1: Entering interactive session.
+debug1: pledge: network
+debug1: client_input_global_request: rtype hostkeys-00@openssh.com want_reply 0
+debug1: Remote: /data/home/root/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug1: Remote: /data/home/root/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug1: Sending command: chmod 0755 /data/policydiff/pd-status && uname -a && pidin info && printf 'BOOT_ID=' && cat /var/run/policydiff.boot && printf '\\n' && secpol -Q && test ! -e /dev/secpolgenerate && printf 'POLICY_GENERATOR=absent\\n' && openssl dgst -sha256 /proc/boot/secpol.bin /data/policydiff/pd-status && command -v awk && secpol -t pd_status_t -f connect && secpol -t pd_control_t -f connect
+debug1: pledge: fork
+QNX pd-baseline-2a416e6-default 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:857MB/1023MB BootTime:Dec 13 08:54:56 UTC 2026
+Processes: 8, Threads: 23
+Processor1: 10815026 AMD I86 F25M80S0 2295MHz FPU 
+Processor2: 10815026 AMD I86 F25M80S0 2295MHz FPU 
+BOOT_ID=30c313594bc81d62ecab8486afd2188a
+policy id:9dd65681 (immutable)
+POLICY_GENERATOR=absent
+SHA2-256(/proc/boot/secpol.bin)= 7efd057903b197a1c696e96797672818ad7b1d35b8ac9f5a5c29cde36c970386
+SHA2-256(/data/policydiff/pd-status)= 1d5c4bfa2c64cdc1e329a2312ab118162585733c8de916dd2787160832997a07
+/system/bin/awk
+-------------------------------------------------
+SECPOL_BLOB_PMR
+pd_status_t  crc:4cdcd443
+    CHANNEL_CONNECT allow root non-root subrange 5-5 (devb_t)
+    CHANNEL_CONNECT allow root non-root subrange 22-22 (pipe_t)
+    CHANNEL_CONNECT allow root non-root subrange 25-25 (random_t)
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-32 (pd_status_t)
+pd_operator_t  crc:5e3e9763
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-33 (pd_status_t,pd_control_t)
+pd_auditor_t  crc:59c87465
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-32 (pd_status_t)
+-------------------------------------------------
+SECPOL_BLOB_PMR
+pd_control_t  crc:7f28b893
+    CHANNEL_CONNECT allow root non-root subrange 5-5 (devb_t)
+    CHANNEL_CONNECT allow root non-root subrange 22-22 (pipe_t)
+    CHANNEL_CONNECT allow root non-root subrange 25-25 (random_t)
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 33-33 (pd_control_t)
+pd_operator_t  crc:5e3e9763
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 32-33 (pd_status_t,pd_control_t)
+debug1: client_input_channel_req: channel 0 rtype exit-status reply 0
+debug1: client_input_channel_req: channel 0 rtype eow@openssh.com reply 0
+debug1: channel 0: free: client-session, nchannels 1
+Transferred: sent 2064, received 4424 bytes, in 0.5 seconds
+Bytes per second: sent 4419.7, received 9473.2
+debug1: Exit status 0
+exit=0
